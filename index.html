@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Yunnan + Harbin trip canvas</title>
+<meta name="claude:search" content="An interactive node canvas for an 18-day January trip through Yunnan and Harbin, in the style of a workflow editor. Day nodes run left to right inside city frames, with places, cafés, shops and halal food branching beneath each day. Pan, zoom and tap a node to open its plan and map links; it opens centred on today.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f4f6;--dot:#d3d3da;--ink:#1d1d27;--mut:#6b6b7b;--node:#fff;--edge:#b9b9c6;--sel:#ff6d5a;--line:#e4e4ea}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,"PingFang SC","Noto Sans SC",system-ui,sans-serif;color-scheme:light}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#bar{position:fixed;inset:0 0 auto 0;height:56px;display:flex;align-items:center;gap:12px;padding:0 16px;background:#fff;border-bottom:1px solid var(--line);z-index:5}
+#bar h1{font-size:16px;font-weight:700;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar .sp{flex:1}
+#bar small{color:var(--mut);font-size:13px;white-space:nowrap}
+#bar .pill{background:#fff1ef;color:#c2412f;font-weight:600;font-size:13px;padding:4px 10px;border-radius:999px;white-space:nowrap}
+@media(max-width:600px){#bar small{display:none}}
+</style>
+<div id="bar"><h1>Yunnan + Harbin · Jan 2027</h1><span class="pill" id="status"></span><span class="sp"></span><small id="clock"></small></div>
+
+<style>
+#vp{position:fixed;inset:56px 0 0 0;overflow:hidden;touch-action:none;cursor:grab;background-color:var(--bg);background-image:radial-gradient(var(--dot) 1.2px,transparent 1.2px)}
+#vp.drag{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+#edges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.frame{position:absolute;border-radius:16px;border:1.5px dashed;padding:10px 14px;font-weight:700;font-size:15px}
+.nd{position:absolute;background:var(--node);border:1.5px solid #dcdce3;border-radius:12px;box-shadow:0 1px 2px rgba(20,20,40,.06),0 4px 14px rgba(20,20,40,.06);display:flex;gap:10px;align-items:center;padding:10px 12px;cursor:pointer;user-select:none}
+.nd:hover{border-color:#a9a9b8}
+.nd:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+.nd.sel{border-color:var(--sel);box-shadow:0 0 0 3px rgba(255,109,90,.22)}
+.nd .ic{flex:none;width:38px;height:38px;border-radius:9px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px}
+.nd .tx{display:grid;gap:1px}
+.nd .a{font-size:12px;color:var(--mut)}
+.nd .b{font-weight:600;font-size:14px;line-height:1.25}
+.day{width:230px;padding:12px 14px}
+.day .ic{width:46px;height:46px;font-size:18px;flex-direction:column;line-height:1}
+.day .ic span{font-size:10px;font-weight:600;opacity:.9}
+.day.today{border-color:var(--sel);border-width:2px}
+.day.today::after{content:"Today";position:absolute;top:-11px;right:12px;background:var(--sel);color:#fff;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px}
+.ch{width:214px;min-height:62px;padding:8px 10px}
+.port{position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--edge)}
+</style>
+<div id="vp"><div id="world"><svg id="edges"></svg></div></div>
+
+<style>
+#tools{position:fixed;left:16px;bottom:16px;display:flex;gap:6px;z-index:4;flex-wrap:wrap}
+#tools button{min-width:44px;height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(20,20,40,.08)}
+#tools button.main{background:var(--sel);border-color:var(--sel);color:#fff}
+#tools button:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+#legend{position:fixed;right:16px;bottom:16px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;display:flex;gap:12px;flex-wrap:wrap;z-index:3;max-width:calc(100vw - 260px)}
+#legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+@media(max-width:700px){#legend{display:none}}
+</style>
+<div id="tools"><button id="prev" type="button" aria-label="Previous day">←</button><button id="today" class="main" type="button">Today</button><button id="next" type="button" aria-label="Next day">→</button><button id="zout" type="button" aria-label="Zoom out">−</button><button id="zin" type="button" aria-label="Zoom in">+</button><button id="fit" type="button">Fit</button></div>
+<div id="legend"></div>
+
+<style>
+#panel{position:fixed;top:56px;right:0;bottom:0;width:min(400px,100vw);background:#fff;border-left:1px solid var(--line);box-shadow:-8px 0 30px rgba(20,20,40,.08);z-index:6;transform:translateX(105%);transition:transform .22s ease;display:flex;flex-direction:column}
+#panel.open{transform:none}
+@media(max-width:700px){#panel{top:auto;left:0;width:100%;height:72vh;border-left:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;transform:translateY(105%)}}
+#panel header{padding:16px 18px 12px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start}
+#panel header .x{margin-left:auto;flex:none;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:18px}
+#panel h2{font-size:22px;line-height:1.1;margin:2px 0 0}
+#panel .meta{color:var(--mut);font-size:14px}
+#pbody{overflow-y:auto;padding:14px 18px 28px}
+#pbody h3{font-size:13px;color:var(--mut);font-weight:600;margin:18px 0 8px}
+.st{display:grid;grid-template-columns:78px minmax(0,1fr);gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.st b{font-weight:700;font-size:14px}
+.wr{background:#fff1ef;color:#b3321f;border-radius:10px;padding:10px 12px;font-weight:600;margin-top:12px}
+.pr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.pr .ic{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:12px}
+.pr .n{font-weight:600}
+.pr .zh{font-size:13px;color:var(--mut)}
+.pr a{margin-left:auto;flex:none;min-height:40px;padding:0 12px;display:inline-flex;align-items:center;border-radius:9px;background:#1d1d27;color:#fff;text-decoration:none;font-weight:600;font-size:13px}
+#pbody ul{margin:0;padding-left:18px}
+#pbody li{margin-bottom:6px}
+</style>
+<aside id="panel" aria-live="polite"><header><div><div class="meta" id="pmeta"></div><h2 id="ptitle"></h2></div><button class="x" id="close" type="button" aria-label="Close">×</button></header><div id="pbody"></div></aside>
+
+<script>
+{
+const T={sight:["#7c5cff","S","Sight"],coffee:["#8b5a2b","C","Coffee"],shop:["#e0a100","B","Shop"],halal:["#16a34a","H","Halal food"],move:["#0ea5e9","→","Transport"],stay:["#ff6d5a","Z","Hotel"]};
+const R={travel:["Travel","#94a3b8"],kunming:["Kunming","#0ea5e9"],dali:["Dali","#3b5bdb"],shaxi:["Shaxi","#a16207"],lijiang:["Lijiang","#0f766e"],puer:["Pu'er","#8b5a2b"],jingmai:["Jingmai","#15803d"],harbin:["Harbin","#6366f1"]};
+const D=[
+{d:"2027-01-09",r:"travel",city:"Bahrain → Abu Dhabi → overnight to Beijing",title:"Fly out",stay:null,
+ steps:[["13:00","Leave for Bahrain airport via the causeway, with plenty of time"],["16:50","EY644 Bahrain → Abu Dhabi 19:00"],["21:20","EY888 Abu Dhabi → Beijing Daxing, overnight"]],
+ p:[["move","Bahrain International Airport","","g"]],tips:["Backpack: passports, CUKTECH power bank, cables, medicines, halal snacks, empty bottle"]},
+{d:"2027-01-10",r:"kunming",city:"Beijing → Kunming",title:"Into China",stay:["Atour Hotel Kunming Green Lake","昆明翠湖云南大学亚朵酒店","昆明"],
+ steps:[["08:45","Land Beijing Daxing: immigration and customs; bags may need re-checking"],["12:30","MU5702 (EY5863) → Kunming 15:50"],["16:30","Pre-booked car to the Atour"],["Evening","Green Lake and the black-headed gulls; Shuncheng halal food street"]],
+ p:[["sight","Green Lake Park","翠湖公园","昆明"],["halal","Shuncheng halal food street","顺城清真美食街","昆明"]]},
+{d:"2027-01-11",r:"kunming",city:"Kunming",title:"Free day in Kunming",stay:["Atour Hotel Kunming Green Lake","昆明翠湖云南大学亚朵酒店","昆明"],
+ steps:[["Option A","Yunnan Provincial Museum"],["Option B","Haigeng Dam gulls, then the Western Hills cable car"],["Afternoon","Coffee: Wenlin St – Qianju St indie cafés, Cuihu Coffee Culture Center"],["Shopping","Down parka, fleece-lined trousers 加绒裤, thermal leggings, glove liners, hand warmers"],["20:00","Jade Dragon Glacier cableway slots for 18 Jan go on sale"]],
+ p:[["sight","Yunnan Provincial Museum","云南省博物馆","昆明"],["sight","Haigeng Dam","海埂大坝","昆明"],["coffee","Wenlin St indie cafés","文林街","昆明"],["coffee","Cuihu Coffee Culture Center","翠湖咖啡文化中心","昆明"],["shop","Bird and Flower Market","景星花鸟市场","昆明"]],
+ tips:["Most Wenlin St cafés put pour-over and single origins at the centre of the menu","Flower cakes 鲜花饼 are the classic Kunming gift"]},
+{d:"2027-01-12",r:"dali",city:"Kunming → Dali",title:"Train to Dali",stay:["Landscape Hotel, Dali Old Town","大理古城兰林阁酒店","大理"],
+ steps:[["Morning","High-speed train, about 2–2.5 h (on sale 29 Dec)"],["Midday","Taxi from Dali station (Xiaguan) to the Old Town"],["Afternoon","Old Town lanes, or the Three Pagodas"],["Evening","Renmin Road night market; halal dinner at Selemu, Boai Road"]],
+ p:[["move","Dali station","大理站","大理"],["sight","Dali Old Town","大理古城","大理"],["halal","Selemu","色了木","大理"]]},
+{d:"2027-01-13",r:"dali",city:"Erhai Lake",title:"Erhai west shore",stay:["Landscape Hotel, Dali Old Town","大理古城兰林阁酒店","大理"],
+ steps:[["Morning","E-bike the lakeside corridor north from Longkan Pier (about ¥15/h)"],["Afternoon","Tie-dye workshop in Zhoucheng (about ¥110–130), or Xizhou old town"],["Coffee","Tian Coffee in Xizhou"]],
+ p:[["sight","Longkan Pier","龙龛码头","大理"],["sight","Xizhou old town","喜洲古镇","大理"],["shop","Puzhen tie-dye workshop","璞真扎染","大理"],["coffee","Tian Coffee","田咖啡","大理"]],
+ tips:["Buy tie-dye from the workshops, not old-town copies","No verified specialty café in the Old Town yet: search 手冲 near Renmin Rd"]},
+{d:"2027-01-14",r:"dali",city:"Cangshan Mountain",title:"Cangshan",stay:["Landscape Hotel, Dali Old Town","大理古城兰林阁酒店","大理"],
+ steps:[["Morning","Gantong cableway up, then walk the Jade Belt Road"],["Afternoon","Old Town cafés or rest"]],
+ p:[["sight","Gantong cableway","感通索道","大理"],["sight","Three Pagodas (backup)","崇圣寺三塔","大理"]],
+ tips:["Tickets online about 24 Dec, or at the gate","Snow or ice can close the upper section"]},
+{d:"2027-01-15",r:"shaxi",city:"Dali → Shaxi",title:"Shaxi Friday market",stay:["Shaxi Aoding Courtyard","沙溪典庭客栈","剑川"],
+ steps:[["08:30","DiDi with luggage, 2–3 h, larger car, about ¥300–400"],["10:30","Friday market (about 9–10 am to 2 pm), Sideng Square, Yujin Bridge"],["Evening","Lantern-lit walk"]],
+ p:[["sight","Sideng Square","寺登街","剑川"],["sight","Yujin Bridge","玉津桥","剑川"],["coffee","Raven Coffee Roasting","渡鸦咖啡烘焙","剑川"]],
+ tips:["Market buys: embroidery, baskets, Jianchuan wood carving 剑川木雕; bargain"]},
+{d:"2027-01-16",r:"lijiang",city:"Shaxi → Shibao → Lijiang",title:"Shibao and Lijiang",stay:["Yangguang Lijiang Courtyard","阳光丽江(古城南门店)","丽江"],
+ steps:[["09:00","Host's car, ¥800 agreed, pay the host"],["10:30","Shibao Mountain grottoes, ticket about ¥50"],["Evening","Lijiang Old Town night walk, Sifang Street"]],
+ p:[["sight","Shibao Mountain","石宝山","剑川"],["sight","Sifang Street","四方街","丽江"],["coffee","Teacher Wang's Coffee Roastery","王老师咖啡烘焙室","丽江"],["shop","Dongba Paper Work","东巴纸坊 新华街","丽江"]],
+ tips:["Teacher Wang brews the same Yunnan bean in different processes: ask for a side-by-side","Old Town is car-free: ask the hotel about meeting the car for bags"]},
+{d:"2027-01-17",r:"lijiang",city:"Lijiang",title:"Tiger Leaping Gorge",stay:["Yangguang Lijiang Courtyard","阳光丽江(古城南门店)","丽江"],
+ steps:[["07:00","Private car tour: Upper Gorge boardwalk to Tiger Leaping Stone (escalator extra)"],["13:00","Back in Lijiang"],["Afternoon","Rest, Shuhe old town, or Baisha village"]],
+ p:[["sight","Upper Tiger Leaping Gorge","上虎跳","丽江"],["shop","Shuhe old town","束河古镇","丽江"]],
+ tips:["Packed halal lunch","Rockfall can close the gorge: check the night before"]},
+{d:"2027-01-18",r:"lijiang",city:"Lijiang",title:"Jade Dragon Snow Mountain",stay:["Yangguang Lijiang Courtyard","阳光丽江(古城南门店)","丽江"],
+ steps:[["Early","Glacier Park cableway to 4,506 m, timed real-name slot (booked 11 Jan)"],["Midday","Backup if the cableway closes: Blue Moon Valley"],["Afternoon","Baisha on the way back"]],
+ p:[["sight","Jade Dragon Glacier Park","玉龙雪山冰川公园","丽江"],["sight","Blue Moon Valley","蓝月谷","丽江"],["coffee","Jilu Coffee, Baisha","吉鲁咖啡","丽江"],["coffee","Baisha Coffee Museum","白沙咖啡博物馆","丽江"]],
+ tips:["Admission about ¥100 + eco-bus about ¥20; passports","Pack tonight for the early train"]},
+{d:"2027-01-19",r:"puer",city:"Lijiang → Pu'er (two trains)",title:"Two trains south",stay:["Baiyi Smart Hotel, Pu'er","普洱柏懿智慧酒店(思茅茶马古城店)","普洱"],
+ steps:[["09:09","C396 Lijiang → Kunming South 14:11"],["15:00","Pu'er train from the same station: C311 15:06, C277 15:35, C315 16:00 or D271 16:29"],["18:30","Arrive Pu'er about 18:00–19:00; taxi to the hotel"]],
+ p:[["move","Lijiang station","丽江站","丽江"],["move","Kunming South station","昆明南站","昆明"],["move","Pu'er station","普洱站","普洱"]],
+ warn:"Both trains not yet booked: on sale 5 Jan.",tips:["Board early: big cases go on the shelf at the carriage end"]},
+{d:"2027-01-20",r:"puer",city:"Pu'er",title:"Rest day",stay:["Baiyi Smart Hotel, Pu'er","普洱柏懿智慧酒店(思茅茶马古城店)","普洱"],
+ steps:[["Morning","Laundry and rest"],["Afternoon","Chama Ancient City near the hotel; Simao Old Street cafés"],["Anytime","Coffee tour operator calls: ask for Yeyatang and a halal lunch"]],
+ p:[["sight","Chama Ancient City","茶马古城","普洱"],["coffee","Simao Old Street","思茅老街","普洱"],["coffee","Xinyi Coffee","昕艺咖啡","普洱"]]},
+{d:"2027-01-21",r:"puer",city:"Pu'er",title:"Nature and coffee",stay:["Baiyi Smart Hotel, Pu'er","普洱柏懿智慧酒店(思茅茶马古城店)","普洱"],
+ steps:[["08:30","Private tour: Sun River Forest Park (red pandas) and Rhino Land"],["Afternoon","Coffee estate: asked for Yeyatang Valley; alternatives Xiao'aozi or Dakaihe Meizi"],["On site","Cherry picking, roasting and cupping are paid on site"]],
+ p:[["sight","Sun River Forest Park","太阳河国家森林公园","普洱"],["coffee","Yeyatang Valley Coffee Estate","野鸭塘河谷咖啡庄园","普洱"],["coffee","Xiao'aozi Coffee Manor","小凹子咖啡庄园","普洱"]],
+ tips:["Buy beans at the farm"]},
+{d:"2027-01-22",r:"jingmai",city:"Pu'er → Jingmai Mountain",title:"Jingmai tea mountain",stay:["Yunjing Tingshan Guanhai Homestay","云景观山日落云海疗愈民宿","普洱"],
+ steps:[["09:00","DiDi, 3–4 h, about ¥450–650"],["13:00","Homestay meets you at the Wengji village entrance"],["Included","Tea by the Blang fire pit; tea-mountain walk in Blang costume"],["Options","Wengji ancient village; Dapingzhang old tea forest; sunset over the terraces"]],
+ p:[["sight","Wengji ancient village","翁基古寨","普洱"],["sight","Dapingzhang old tea forest","大平掌古茶林","普洱"],["shop","Ancient-tree tea from the host","景迈山古树茶","普洱"]],
+ warn:"Halal dinner and breakfast not yet arranged: message the host on WeChat.",tips:["Taste raw 生 and ripe 熟 tea before buying","Tea is heavy: tomorrow's flight is 20 kg checked each"]},
+{d:"2027-01-23",r:"harbin",city:"Jingmai → Jinghong → Harbin",title:"South to north",stay:["Baroque Hotel Harbin","哈尔滨巴洛克酒店(中华巴洛克街区店)","哈尔滨"],
+ steps:[["09:00","Host's car to Gasa airport, 3–3.5 h, ¥450 (time to confirm)"],["15:15","3U6016 → Harbin 22:00, one stop in Hefei"],["22:00","Pre-booked car to the hotel"]],
+ p:[["move","Xishuangbanna Gasa Airport","西双版纳嘎洒国际机场","西双版纳"],["move","Harbin Taiping Airport","哈尔滨太平国际机场","哈尔滨"]],
+ warn:"About −24 °C on arrival: parka, hat and gloves on before leaving the plane.",tips:["Check in together: 20 kg checked + 8 kg cabin each"]},
+{d:"2027-01-24",r:"harbin",city:"Harbin",title:"Ice and Snow World",stay:["Baroque Hotel Harbin","哈尔滨巴洛克酒店(中华巴洛克街区店)","哈尔滨"],
+ steps:[["Late morning","Central Street and St Sophia Cathedral"],["15:00","Ice and Snow World; stay for the lights after sunset (about 16:30)"]],
+ p:[["sight","Central Street","中央大街","哈尔滨"],["sight","St Sophia Cathedral","圣索菲亚教堂","哈尔滨"],["sight","Ice and Snow World","哈尔滨冰雪大世界","哈尔滨"],["coffee","Old House Specialty Coffee","老洋房精品咖啡 公司街78号","哈尔滨"],["coffee","Simeng Coffee","思萌咖啡 西二道街","哈尔滨"],["shop","Toulong St wholesale","透笼街","哈尔滨"]],
+ tips:["Old House is a 1908 mansion; pour-over is its speciality","Skip Harbin red sausage: it's pork"]},
+{d:"2027-01-25",r:"harbin",city:"Harbin",title:"Frozen Songhua River",stay:["Baroque Hotel Harbin","哈尔滨巴洛克酒店(中华巴洛克街区店)","哈尔滨"],
+ steps:[["Morning","The frozen Songhua River: walking on the ice, horse carts, sleds, skating"],["Afternoon","One of: Siberian Tiger Park (closes 16:30) or more of Central Street"],["Evening","Halal dinner at Xiangqing Restaurant, near Harbin Mosque"],["Night","Weigh bags; Malaysia Digital Arrival Card for both"]],
+ p:[["sight","Songhua River ice carnival","松花江冰雪嘉年华","哈尔滨"],["sight","Siberian Tiger Park","东北虎林园","哈尔滨"],["halal","Xiangqing Restaurant","香庆饭店","哈尔滨"],["shop","RT-Mart (big suitcase)","大润发","哈尔滨"]],
+ warn:"Bags: 40 kg each in max 2 pieces, no bag over 23 kg; backpack 5 kg for Juneyao."},
+{d:"2027-01-26",r:"travel",city:"Harbin → Shanghai → Kuala Lumpur → Dammam",title:"Home",stay:null,
+ steps:[["09:00","Car to the airport"],["12:45","Harbin → Shanghai → Kuala Lumpur 23:25"],["23:25","Self-transfer in KL: immigration, collect bags, check in with Air Arabia"],["03:10","→ Sharjah → Dammam 08:45 Wed 27 Jan"]],
+ p:[["move","Harbin Taiping Airport","哈尔滨太平国际机场","哈尔滨"],["move","Kuala Lumpur Airport T1","KLIA Terminal 1","g"]]}
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const url=(zh,city,en)=>city==="g"?"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(zh||en):"https://uri.amap.com/search?keyword="+encodeURIComponent(zh)+"&city="+encodeURIComponent(city)+"&callnative=1";
+const ymd=t=>t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+const wd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const today=ymd(new Date());
+const ti=D.findIndex(x=>x.d===today);
+const home=ti>=0?ti:(today<D[0].d?0:D.length-1);
+$("status").textContent=ti>=0?"Day "+(ti+1)+" today":today<D[0].d?"Starts in "+Math.round((wd(D[0].d)-wd(today))/864e5)+" days":"Trip complete";
+$("legend").innerHTML=Object.values(T).map(t=>`<span><i style="background:${t[0]}"></i>${t[2]}</span>`).join("");
+const world=$("world"),svg=$("edges");
+const GX=270,X0=60,Y0=90,CY=250,CH=84;
+let html="",paths="",maxY=0;
+const pos=D.map((x,k)=>({x:X0+k*GX,y:Y0}));
+// city frames
+const groups=[];D.forEach((x,k)=>{const g=groups[groups.length-1];if(g&&g.r===x.r)g.b=k;else groups.push({r:x.r,a:k,b:k})});
+D.forEach((x,k)=>{const n=x.p.length+(x.stay?1:0);maxY=Math.max(maxY,CY+n*CH)});
+groups.forEach(g=>{const c=R[g.r][1];html+=`<div class="frame" style="left:${pos[g.a].x-22}px;top:${Y0-58}px;width:${pos[g.b].x-pos[g.a].x+274}px;height:${maxY-Y0+86}px;border-color:${c}66;background:${c}0d;color:${c}">${R[g.r][0]}</div>`});
+D.forEach((x,k)=>{
+ const t=wd(x.d),{x:px,y:py}=pos[k];
+ html+=`<div class="nd day${k===ti?" today":""}" id="n${k}" data-k="${k}" tabindex="0" role="button" style="left:${px}px;top:${py}px"><div class="ic" style="background:${R[x.r][1]}">${t.getDate()}<span>${t.toLocaleDateString("en-GB",{month:"short"})}</span></div><div class="tx"><span class="a">Day ${k+1} · ${t.toLocaleDateString("en-GB",{weekday:"short"})}</span><span class="b">${esc(x.title)}</span></div></div>`;
+ if(k<D.length-1){const x1=px+230,y1=py+35,x2=pos[k+1].x,y2=pos[k+1].y+35;paths+=`<path d="M${x1} ${y1} C${x1+20} ${y1},${x2-20} ${y2},${x2} ${y2}" stroke="#9a9aab" stroke-width="2" fill="none"/>`}
+ const kids=(x.stay?[["stay",x.stay[0],x.stay[1],x.stay[2]]]:[]).concat(x.p);
+ kids.forEach((c,j)=>{const cx=px+36,cy=CY+j*CH,tt=T[c[0]];
+  html+=`<div class="nd ch" data-k="${k}" tabindex="0" role="button" style="left:${cx}px;top:${cy}px"><div class="ic" style="background:${tt[0]}">${tt[1]}</div><div class="tx"><span class="a">${tt[2]}</span><span class="b">${esc(c[1])}</span></div></div>`;
+  const sx=px+18,sy=py+72,ey=cy+30;paths+=`<path d="M${sx} ${sy} L${sx} ${ey-10} Q${sx} ${ey},${sx+10} ${ey} L${cx} ${ey}" stroke="${tt[0]}" stroke-opacity=".55" stroke-width="1.6" fill="none"/>`;
+ });
+});
+const W=X0+D.length*GX+60,H=maxY+80;
+world.style.width=W+"px";world.style.height=H+"px";
+svg.setAttribute("width",W);svg.setAttribute("height",H);svg.innerHTML=paths;
+world.insertAdjacentHTML("beforeend",html);
+// pan + zoom
+const vp=$("vp");let v={x:0,y:0,s:1};
+const apply=()=>{world.style.transform=`translate(${v.x}px,${v.y}px) scale(${v.s})`;vp.style.backgroundSize=`${22*v.s}px ${22*v.s}px`;vp.style.backgroundPosition=`${v.x}px ${v.y}px`};
+const zoomAt=(f,cx,cy)=>{const ns=Math.min(1.8,Math.max(.25,v.s*f));v.x=cx-(cx-v.x)*ns/v.s;v.y=cy-(cy-v.y)*ns/v.s;v.s=ns;apply()};
+const focus=k=>{const r=vp.getBoundingClientRect();const s=r.width<700?.75:1;v.s=s;v.x=r.width/2-(pos[k].x+115)*s;v.y=40-(Y0-60)*s;apply()};
+const fit=()=>{const r=vp.getBoundingClientRect();const s=Math.min(r.width/W,r.height/H);v.s=s;v.x=(r.width-W*s)/2;v.y=(r.height-H*s)/2;apply()};
+const pts=new Map();let start=null,moved=0,pinch=null;
+vp.addEventListener("pointerdown",e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});vp.setPointerCapture(e.pointerId);moved=0;
+ if(pts.size===1){start={x:e.clientX,y:e.clientY,vx:v.x,vy:v.y,t:e.target};vp.classList.add("drag")}
+ if(pts.size===2){const[a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),s:v.s}}});
+vp.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pts.size===2&&pinch){const[a,b]=[...pts.values()];const r=vp.getBoundingClientRect();const d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt(pinch.s*d/pinch.d/v.s,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);moved=99;return}
+ if(start){const dx=e.clientX-start.x,dy=e.clientY-start.y;moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));v.x=start.vx+dx;v.y=start.vy+dy;apply()}});
+const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;
+ if(pts.size===0){vp.classList.remove("drag");if(start&&moved<6){const n=start.t.closest&&start.t.closest(".nd");if(n)open(+n.dataset.k)}start=null}};
+vp.addEventListener("pointerup",up);vp.addEventListener("pointercancel",up);
+vp.addEventListener("wheel",e=>{e.preventDefault();const r=vp.getBoundingClientRect();if(e.ctrlKey||e.metaKey)zoomAt(Math.exp(-e.deltaY/300),e.clientX-r.left,e.clientY-r.top);else{v.x-=e.deltaX||(e.shiftKey?e.deltaY:0);v.y-=e.shiftKey?0:e.deltaY;apply()}},{passive:false});
+world.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.dataset.k){e.preventDefault();open(+e.target.dataset.k)}});
+// panel
+let cur=home;
+function open(k){cur=k;const x=D[k],t=wd(x.d);
+ document.querySelectorAll(".nd.sel").forEach(n=>n.classList.remove("sel"));$("n"+k).classList.add("sel");
+ $("pmeta").textContent=`Day ${k+1} · ${t.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}${k===ti?" · Today":""}`;
+ $("ptitle").textContent=x.title;
+ const kids=(x.stay?[["stay",x.stay[0],x.stay[1],x.stay[2]]]:[]).concat(x.p);
+ $("pbody").innerHTML=`<div class="meta">${esc(x.city)}</div>${x.warn?`<div class="wr">${esc(x.warn)}</div>`:""}<h3>Plan</h3>${x.steps.map(s=>`<div class="st"><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join("")}<h3>Places</h3>${kids.map(c=>{const tt=T[c[0]];return `<div class="pr"><div class="ic" style="background:${tt[0]}">${tt[1]}</div><div><div class="n">${esc(c[1])}</div>${c[3]!=="g"?`<div class="zh">${esc(c[2])}</div>`:""}</div><a href="${url(c[2],c[3],c[1])}" target="_blank" rel="noopener">${c[3]==="g"?"Map":"Amap"}</a></div>`}).join("")}${x.tips?`<h3>Notes</h3><ul>${x.tips.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:""}`;
+ $("panel").classList.add("open");$("pbody").scrollTop=0;
+}
+$("close").addEventListener("click",()=>$("panel").classList.remove("open"));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("panel").classList.remove("open")});
+const go=k=>{k=Math.max(0,Math.min(D.length-1,k));focus(k);open(k)};
+$("prev").addEventListener("click",()=>go(cur-1));$("next").addEventListener("click",()=>go(cur+1));$("today").addEventListener("click",()=>go(home));
+$("zin").addEventListener("click",()=>{const r=vp.getBoundingClientRect();zoomAt(1.2,r.width/2,r.height/2)});
+$("zout").addEventListener("click",()=>{const r=vp.getBoundingClientRect();zoomAt(1/1.2,r.width/2,r.height/2)});
+$("fit").addEventListener("click",fit);
+const tick=()=>{$("clock").textContent="China "+new Date().toLocaleTimeString("en-GB",{timeZone:"Asia/Shanghai",hour:"2-digit",minute:"2-digit"})};tick();setInterval(tick,30000);
+focus(home);if(ti>=0)open(ti);
+}
+</script>
+</body>
+</html>
