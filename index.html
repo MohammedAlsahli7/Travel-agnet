@@ -216,9 +216,14 @@ function open(k){cur=k;const x=D[k],t=wd(x.d);
  $("pmeta").textContent=`Day ${k+1} · ${t.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}${k===ti?" · Today":""}`;
  $("ptitle").textContent=x.title;
  const kids=(x.stay?[["stay",x.stay[0],x.stay[1],x.stay[2]]]:[]).concat(x.p);
- $("pbody").innerHTML=`<div class="meta">${esc(x.city)}</div>${x.warn?`<div class="wr">${esc(x.warn)}</div>`:""}<h3>Plan</h3>${x.steps.map(s=>`<div class="st"><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join("")}<h3>Places</h3>${kids.map(c=>{const tt=T[c[0]];return `<div class="pr"><div class="ic" style="background:${tt[0]}">${tt[1]}</div><div><div class="n">${esc(c[1])}</div>${c[3]!=="g"?`<div class="zh">${esc(c[2])}</div>`:""}</div><a href="${url(c[2],c[3],c[1])}" target="_blank" rel="noopener">${c[3]==="g"?"Map":"Amap"}</a></div>`}).join("")}${x.tips?`<h3>Notes</h3><ul>${x.tips.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:""}`;
+ $("pbody").innerHTML=`<div class="meta">${esc(x.city)}</div>${x.warn?`<div class="wr">${esc(x.warn)}</div>`:""}<h3>Plan</h3>${x.steps.map(s=>`<div class="st"><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join("")}<h3>Places</h3>${kids.map(c=>{const tt=T[c[0]];return `<div class="pr"><div class="ic" style="background:${tt[0]}">${tt[1]}</div><div><div class="n">${esc(c[1])}</div>${c[3]!=="g"?`<div class="zh">${esc(c[2])}</div>`:""}</div><a href="${url(c[2],c[3],c[1])}" target="_blank" rel="noopener" ${c[3]!=="g"?`data-kw="${esc(c[3]+" "+c[2])}"`:""}>${c[3]==="g"?"Map":"Amap"}</a></div>`}).join("")}${x.tips?`<h3>Notes</h3><ul>${x.tips.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:""}`;
  $("panel").classList.add("open");$("pbody").scrollTop=0;
 }
+const isAnd=/Android/i.test(navigator.userAgent);
+$("pbody").addEventListener("click",e=>{const a=e.target.closest("a[data-kw]");if(!a||!isAnd)return;e.preventDefault();
+ const web=a.href;let gone=false;const h=()=>{if(document.hidden)gone=true};document.addEventListener("visibilitychange",h,{once:true});
+ location.href="androidamap://poi?sourceApplication=tripcanvas&keywords="+encodeURIComponent(a.dataset.kw)+"&dev=0";
+ setTimeout(()=>{if(!gone&&!document.hidden)location.href=web},1800)});
 $("close").addEventListener("click",()=>$("panel").classList.remove("open"));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("panel").classList.remove("open")});
 const go=k=>{k=Math.max(0,Math.min(D.length-1,k));focus(k);open(k)};
