@@ -5,6 +5,7 @@
   {
    "n": 1,
    "date": "2027-01-09",
+   "tz": "Asia/Bahrain",
    "title": "Fly out",
    "route": "Bahrain → Abu Dhabi → overnight to Beijing",
    "stay": null,
@@ -38,6 +39,7 @@
   {
    "n": 2,
    "date": "2027-01-10",
+   "tz": "Asia/Shanghai",
    "title": "Into China",
    "route": "Beijing → Kunming",
    "stay": {
@@ -83,6 +85,7 @@
   {
    "n": 3,
    "date": "2027-01-11",
+   "tz": "Asia/Shanghai",
    "title": "Free day in Kunming",
    "route": "Kunming",
    "stay": {
@@ -153,6 +156,7 @@
   {
    "n": 4,
    "date": "2027-01-12",
+   "tz": "Asia/Shanghai",
    "title": "Train to Dali",
    "route": "Kunming → Dali",
    "stay": {
@@ -204,6 +208,7 @@
   {
    "n": 5,
    "date": "2027-01-13",
+   "tz": "Asia/Shanghai",
    "title": "Erhai west shore",
    "route": "Erhai Lake",
    "stay": {
@@ -260,6 +265,7 @@
   {
    "n": 6,
    "date": "2027-01-14",
+   "tz": "Asia/Shanghai",
    "title": "Cangshan",
    "route": "Cangshan Mountain",
    "stay": {
@@ -300,6 +306,7 @@
   {
    "n": 7,
    "date": "2027-01-15",
+   "tz": "Asia/Shanghai",
    "title": "Shaxi Friday market",
    "route": "Dali → Shaxi",
    "stay": {
@@ -349,6 +356,7 @@
   {
    "n": 8,
    "date": "2027-01-16",
+   "tz": "Asia/Shanghai",
    "title": "Shibao and Lijiang",
    "route": "Shaxi → Shibao → Lijiang",
    "stay": {
@@ -405,6 +413,7 @@
   {
    "n": 9,
    "date": "2027-01-17",
+   "tz": "Asia/Shanghai",
    "title": "Tiger Leaping Gorge",
    "route": "Lijiang",
    "stay": {
@@ -449,6 +458,7 @@
   {
    "n": 10,
    "date": "2027-01-18",
+   "tz": "Asia/Shanghai",
    "title": "Jade Dragon Snow Mountain",
    "route": "Lijiang",
    "stay": {
@@ -505,6 +515,7 @@
   {
    "n": 11,
    "date": "2027-01-19",
+   "tz": "Asia/Shanghai",
    "title": "Two trains south",
    "route": "Lijiang → Pu'er (two trains)",
    "stay": {
@@ -554,6 +565,7 @@
   {
    "n": 12,
    "date": "2027-01-20",
+   "tz": "Asia/Shanghai",
    "title": "Rest day",
    "route": "Pu'er",
    "stay": {
@@ -601,6 +613,7 @@
   {
    "n": 13,
    "date": "2027-01-21",
+   "tz": "Asia/Shanghai",
    "title": "Nature and coffee",
    "route": "Pu'er",
    "stay": {
@@ -650,6 +663,7 @@
   {
    "n": 14,
    "date": "2027-01-22",
+   "tz": "Asia/Shanghai",
    "title": "Jingmai tea mountain",
    "route": "Pu'er → Jingmai Mountain",
    "stay": {
@@ -704,6 +718,7 @@
   {
    "n": 15,
    "date": "2027-01-23",
+   "tz": "Asia/Shanghai",
    "title": "South to north",
    "route": "Jingmai → Jinghong → Harbin",
    "stay": {
@@ -747,6 +762,7 @@
   {
    "n": 16,
    "date": "2027-01-24",
+   "tz": "Asia/Shanghai",
    "title": "Ice and Snow World",
    "route": "Harbin",
    "stay": {
@@ -811,6 +827,7 @@
   {
    "n": 17,
    "date": "2027-01-25",
+   "tz": "Asia/Shanghai",
    "title": "Frozen Songhua River",
    "route": "Harbin",
    "stay": {
@@ -868,6 +885,7 @@
   {
    "n": 18,
    "date": "2027-01-26",
+   "tz": "Asia/Shanghai",
    "title": "Home",
    "route": "Harbin → Shanghai → Kuala Lumpur → Dammam",
    "stay": null,

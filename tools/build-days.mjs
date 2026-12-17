@@ -13,6 +13,7 @@ const amap = (zh, city, en) => city === "g"
 const days = D.map((x, k) => ({
   n: k + 1,
   date: x.d,
+  tz: k === 0 ? "Asia/Bahrain" : "Asia/Shanghai",
   title: x.title,
   route: x.city,
   stay: x.stay ? { en: x.stay[0], zh: x.stay[1], url: amap(x.stay[1], x.stay[2]) } : null,
