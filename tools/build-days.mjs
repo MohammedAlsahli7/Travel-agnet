@@ -19,6 +19,7 @@ const days = D.map((x, k) => ({
   steps: x.steps.map(([time, text]) => ({ time, text })),
   places: x.p.map(([type, en, zh, city]) => ({ type, en, zh: city === "g" ? "" : zh, url: amap(zh, city, en) })),
   warn: x.warn ?? null,
+  tips: x.tips ?? [],
 }));
 
 writeFileSync("days.json", JSON.stringify({ trip: "The Grand Yunnan Adventure", tz: "Asia/Shanghai", days }, null, 1) + "\n");

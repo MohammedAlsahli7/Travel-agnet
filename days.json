@@ -30,7 +30,10 @@
      "url": "https://www.google.com/maps/search/?api=1&query=Bahrain%20International%20Airport"
     }
    ],
-   "warn": null
+   "warn": null,
+   "tips": [
+    "Backpack: passports, CUKTECH power bank, cables, medicines, halal snacks, empty bottle"
+   ]
   },
   {
    "n": 2,
@@ -74,7 +77,8 @@
      "url": "https://uri.amap.com/search?keyword=%E9%A1%BA%E5%9F%8E%E6%B8%85%E7%9C%9F%E7%BE%8E%E9%A3%9F%E8%A1%97&city=%E6%98%86%E6%98%8E&callnative=1"
     }
    ],
-   "warn": null
+   "warn": null,
+   "tips": []
   },
   {
    "n": 3,
@@ -140,7 +144,11 @@
      "url": "https://uri.amap.com/search?keyword=%E6%99%AF%E6%98%9F%E8%8A%B1%E9%B8%9F%E5%B8%82%E5%9C%BA&city=%E6%98%86%E6%98%8E&callnative=1"
     }
    ],
-   "warn": null
+   "warn": null,
+   "tips": [
+    "Most Wenlin St cafés put pour-over and single origins at the centre of the menu",
+    "Flower cakes 鲜花饼 are the classic Kunming gift"
+   ]
   },
   {
    "n": 4,
@@ -190,7 +198,8 @@
      "url": "https://uri.amap.com/search?keyword=%E8%89%B2%E4%BA%86%E6%9C%A8&city=%E5%A4%A7%E7%90%86&callnative=1"
     }
    ],
-   "warn": null
+   "warn": null,
+   "tips": []
   },
   {
    "n": 5,
@@ -242,7 +251,11 @@
      "url": "https://uri.amap.com/search?keyword=%E7%94%B0%E5%92%96%E5%95%A1&city=%E5%A4%A7%E7%90%86&callnative=1"
     }
    ],
-   "warn": null
+   "warn": null,
+   "tips": [
+    "Buy tie-dye from the workshops, not old-town copies",
+    "No verified specialty café in the Old Town yet: search 手冲 near Renmin Rd"
+   ]
   },
   {
    "n": 6,
@@ -278,7 +291,11 @@
      "url": "https://uri.amap.com/search?keyword=%E5%B4%87%E5%9C%A3%E5%AF%BA%E4%B8%89%E5%A1%94&city=%E5%A4%A7%E7%90%86&callnative=1"
     }
    ],
-   "warn": null
+   "warn": null,
+   "tips": [
+    "Tickets online about 24 Dec, or at the gate",
+    "Snow or ice can close the upper section"
+   ]
   },
   {
    "n": 7,
@@ -324,7 +341,10 @@
      "url": "https://uri.amap.com/search?keyword=%E6%B8%A1%E9%B8%A6%E5%92%96%E5%95%A1%E7%83%98%E7%84%99&city=%E5%89%91%E5%B7%9D&callnative=1"
     }
    ],
-   "warn": null
+   "warn": null,
+   "tips": [
+    "Market buys: embroidery, baskets, Jianchuan wood carving 剑川木雕; bargain"
+   ]
   },
   {
    "n": 8,
@@ -376,7 +396,11 @@
      "url": "https://uri.amap.com/search?keyword=%E4%B8%9C%E5%B7%B4%E7%BA%B8%E5%9D%8A%20%E6%96%B0%E5%8D%8E%E8%A1%97&city=%E4%B8%BD%E6%B1%9F&callnative=1"
     }
    ],
-   "warn": null
+   "warn": null,
+   "tips": [
+    "Teacher Wang brews the same Yunnan bean in different processes: ask for a side-by-side",
+    "Old Town is car-free: ask the hotel about meeting the car for bags"
+   ]
   },
   {
    "n": 9,
@@ -416,7 +440,11 @@
      "url": "https://uri.amap.com/search?keyword=%E6%9D%9F%E6%B2%B3%E5%8F%A4%E9%95%87&city=%E4%B8%BD%E6%B1%9F&callnative=1"
     }
    ],
-   "warn": null
+   "warn": null,
+   "tips": [
+    "Packed halal lunch",
+    "Rockfall can close the gorge: check the night before"
+   ]
   },
   {
    "n": 10,
@@ -468,7 +496,11 @@
      "url": "https://uri.amap.com/search?keyword=%E7%99%BD%E6%B2%99%E5%92%96%E5%95%A1%E5%8D%9A%E7%89%A9%E9%A6%86&city=%E4%B8%BD%E6%B1%9F&callnative=1"
     }
    ],
-   "warn": null
+   "warn": null,
+   "tips": [
+    "Admission about ¥100 + eco-bus about ¥20; passports",
+    "Pack tonight for the early train"
+   ]
   },
   {
    "n": 11,
@@ -514,7 +546,10 @@
      "url": "https://uri.amap.com/search?keyword=%E6%99%AE%E6%B4%B1%E7%AB%99&city=%E6%99%AE%E6%B4%B1&callnative=1"
     }
    ],
-   "warn": "Both trains not yet booked: on sale 5 Jan."
+   "warn": "Both trains not yet booked: on sale 5 Jan.",
+   "tips": [
+    "Board early: big cases go on the shelf at the carriage end"
+   ]
   },
   {
    "n": 12,
@@ -560,7 +595,8 @@
      "url": "https://uri.amap.com/search?keyword=%E6%98%95%E8%89%BA%E5%92%96%E5%95%A1&city=%E6%99%AE%E6%B4%B1&callnative=1"
     }
    ],
-   "warn": null
+   "warn": null,
+   "tips": []
   },
   {
    "n": 13,
@@ -606,7 +642,10 @@
      "url": "https://uri.amap.com/search?keyword=%E5%B0%8F%E5%87%B9%E5%AD%90%E5%92%96%E5%95%A1%E5%BA%84%E5%9B%AD&city=%E6%99%AE%E6%B4%B1&callnative=1"
     }
    ],
-   "warn": null
+   "warn": null,
+   "tips": [
+    "Buy beans at the farm"
+   ]
   },
   {
    "n": 14,
@@ -656,7 +695,11 @@
      "url": "https://uri.amap.com/search?keyword=%E6%99%AF%E8%BF%88%E5%B1%B1%E5%8F%A4%E6%A0%91%E8%8C%B6&city=%E6%99%AE%E6%B4%B1&callnative=1"
     }
    ],
-   "warn": "Halal dinner and breakfast not yet arranged: message the host on WeChat."
+   "warn": "Halal dinner and breakfast not yet arranged: message the host on WeChat.",
+   "tips": [
+    "Taste raw 生 and ripe 熟 tea before buying",
+    "Tea is heavy: tomorrow's flight is 20 kg checked each"
+   ]
   },
   {
    "n": 15,
@@ -696,7 +739,10 @@
      "url": "https://uri.amap.com/search?keyword=%E5%93%88%E5%B0%94%E6%BB%A8%E5%A4%AA%E5%B9%B3%E5%9B%BD%E9%99%85%E6%9C%BA%E5%9C%BA&city=%E5%93%88%E5%B0%94%E6%BB%A8&callnative=1"
     }
    ],
-   "warn": "About −24 °C on arrival: parka, hat and gloves on before leaving the plane."
+   "warn": "About −24 °C on arrival: parka, hat and gloves on before leaving the plane.",
+   "tips": [
+    "Check in together: 20 kg checked + 8 kg cabin each"
+   ]
   },
   {
    "n": 16,
@@ -756,7 +802,11 @@
      "url": "https://uri.amap.com/search?keyword=%E9%80%8F%E7%AC%BC%E8%A1%97&city=%E5%93%88%E5%B0%94%E6%BB%A8&callnative=1"
     }
    ],
-   "warn": null
+   "warn": null,
+   "tips": [
+    "Old House is a 1908 mansion; pour-over is its speciality",
+    "Skip Harbin red sausage: it's pork"
+   ]
   },
   {
    "n": 17,
@@ -812,7 +862,8 @@
      "url": "https://uri.amap.com/search?keyword=%E5%A4%A7%E6%B6%A6%E5%8F%91&city=%E5%93%88%E5%B0%94%E6%BB%A8&callnative=1"
     }
    ],
-   "warn": "Bags: 40 kg each in max 2 pieces, no bag over 23 kg; backpack 5 kg for Juneyao."
+   "warn": "Bags: 40 kg each in max 2 pieces, no bag over 23 kg; backpack 5 kg for Juneyao.",
+   "tips": []
   },
   {
    "n": 18,
@@ -852,7 +903,8 @@
      "url": "https://www.google.com/maps/search/?api=1&query=KLIA%20Terminal%201"
     }
    ],
-   "warn": null
+   "warn": null,
+   "tips": []
   }
  ]
 }
