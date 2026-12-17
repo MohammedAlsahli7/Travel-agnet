@@ -194,7 +194,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const url=(zh,city,en)=>city==="g"?"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(zh||en):"https://uri.amap.com/search?keyword="+encodeURIComponent(zh)+"&city="+encodeURIComponent(city)+"&callnative=1";
 const OFFH=k=>k===0?3:8; // day 1 times are Bahrain/Abu Dhabi time (UTC+3), the rest China/KL time (UTC+8)
 const stepAts=k=>{const x=D[k],[y,m,d]=x.d.split("-").map(Number);let last=-1,add=0;return x.steps.map(s=>{const t=/^(\d{1,2}):(\d{2})$/.exec(s[0]);if(!t)return null;const mins=+t[1]*60+ +t[2];if(mins<last)add++;last=mins;return Date.UTC(y,m-1,d+add,+t[1],+t[2])-OFFH(k)*36e5})};
-const inHM=ms=>{const d=ms-Date.now();if(d<=0)return["Passed",true];const mn=Math.floor(d/6e4);if(mn>=1440)return["in "+Math.floor(mn/1440)+"d "+Math.floor(mn%1440/60)+"h",false];return["in "+Math.floor(mn/60)+":"+String(mn%60).padStart(2,"0"),false]};
+const inHM=ms=>{const d=ms-Date.now();if(d<=0)return["Passed",true];const mn=Math.floor(d/6e4);if(mn>=1440)return["",false];return["in "+Math.floor(mn/60)+":"+String(mn%60).padStart(2,"0"),false]};
 const ymd=t=>t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
 const wd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const today=ymd(new Date());
