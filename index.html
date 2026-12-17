@@ -52,6 +52,11 @@ button{font:inherit;color:inherit}
 .day.today .bx{border-color:var(--sel);box-shadow:0 0 0 4px rgba(182,95,52,.3)}
 .day.today::before{content:"Today";position:absolute;top:-24px;background:var(--sel);color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 9px;border-radius:4px}
 .stay .bx{border-color:var(--sel)}
+.nd .ck{position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;background:var(--sel);color:#fff;font-size:13px;font-weight:700;display:none;place-items:center;border:2px solid var(--bg)}
+.nd.done .ck,.nd.seen .ck{display:grid}
+.nd.seen .bx{opacity:.6}
+.nd .pn{position:absolute;bottom:-8px;right:-8px;width:22px;height:22px;border-radius:50%;background:var(--sand);color:var(--grn);font-size:12px;display:none;place-items:center;border:2px solid var(--bg)}
+.nd.noted .pn{display:grid}
 .note{position:absolute;width:236px;height:150px;background:#f4e6c4;border:1px solid #e2cf9f;border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:1.35;color:#4a3a1c;overflow:hidden;cursor:pointer;box-shadow:0 2px 6px rgba(37,64,48,.06)}
 .note::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26px;background:linear-gradient(#f4e6c400,#f4e6c4)}
 .note h4{margin:0 0 4px;font:500 11.5px Oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--ter)}
@@ -77,7 +82,18 @@ button{font:inherit;color:inherit}
 #panel.open{transform:none}
 @media(max-width:700px){#panel{top:auto;left:0;width:100%;height:72vh;border-left:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;transform:translateY(105%)}}
 #panel header{padding:16px 18px 12px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start}
-#panel header .x{margin-left:auto;flex:none;width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--node);color:var(--grn);cursor:pointer;font-size:18px}
+#panel .nav{display:flex;gap:6px;margin-left:auto;flex:none}
+#panel .nav button{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--node);color:var(--grn);cursor:pointer;font-size:20px;font-weight:700}
+#panel .nav button:disabled{opacity:.35;cursor:default}
+.acts{display:flex;gap:8px;margin-top:12px}
+.acts button{flex:1;min-height:44px;border-radius:8px;border:1px solid var(--grn);background:transparent;color:var(--grn);font-weight:700;cursor:pointer;font-size:14px}
+.acts button.on{background:var(--grn);color:#fff}
+.pr .tk{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid #b9ad97;background:transparent;cursor:pointer;color:#fff;font-weight:700;display:grid;place-items:center;padding:0}
+.pr .tk.on{background:var(--sel);border-color:var(--sel)}
+.pr.seen .n{text-decoration:line-through;opacity:.7}
+#pnote{width:100%;min-height:90px;border:1px solid var(--line);border-radius:8px;background:var(--node);padding:10px;font:inherit;font-size:14px;color:var(--ink);resize:vertical;box-sizing:border-box}
+.saved{font-size:12px;color:var(--mut);margin-top:4px;min-height:16px}
+#panel header .x{flex:none;width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--node);color:var(--grn);cursor:pointer;font-size:18px}
 #panel h2{font-size:26px;font-weight:600;line-height:1.1;margin:2px 0 0;color:var(--grn)}
 #panel .meta{color:var(--ter);font-size:13.5px;font-weight:600}
 #pbody{overflow-y:auto;padding:14px 18px 28px}
@@ -96,7 +112,7 @@ button{font:inherit;color:inherit}
 .tn b{color:#fff}
 #pbody li{margin-bottom:6px}
 </style>
-<aside id="panel" aria-live="polite"><header><div><div class="meta" id="pmeta"></div><h2 id="ptitle"></h2></div><button class="x" id="close" type="button" aria-label="Close">×</button></header><div id="pbody"></div></aside>
+<aside id="panel" aria-live="polite"><header><div><div class="meta" id="pmeta"></div><h2 id="ptitle"></h2></div><div class="nav"><button id="pprev" type="button" aria-label="Previous day">‹</button><button id="pnext" type="button" aria-label="Next day">›</button><button class="x" id="close" type="button" aria-label="Close">×</button></div></header><div id="pbody"></div></aside>
 
 <script>
 {
@@ -178,9 +194,12 @@ const ymd=t=>t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+Stri
 const wd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const today=ymd(new Date());
 const ti=D.findIndex(x=>x.d===today);
-const home=ti>=0?ti:(today<D[0].d?0:D.length-1);
+const hk=+((location.hash.match(/^#d(\d+)$/)||[])[1]||0)-1;
+const home=hk>=0&&hk<D.length?hk:ti>=0?ti:(today<D[0].d?0:D.length-1);
 $("status").textContent=ti>=0?"Day "+(ti+1)+" today":today<D[0].d?"Starts in "+Math.round((wd(D[0].d)-wd(today))/864e5)+" days":"Trip complete";
 $("legend").innerHTML=Object.values(T).map(t=>`<span><i style="background:${t[0]}"></i>${t[2]}</span>`).join("");
+let ST={done:{},seen:{},notes:{}};try{ST=Object.assign(ST,JSON.parse(localStorage.getItem("trip-canvas-v1")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("trip-canvas-v1",JSON.stringify(ST))}catch(e){}};
 const world=$("world"),svg=$("edges");
 const NX=172,RH=212,GH=64,X0=70,Y0=90,NS=88;
 const IC={sight:"M3 19l6-10 4 6 2-3 6 7z",coffee:"M4 8h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2 2 0 0 1 0 4h-2M8 3v2M12 3v2",shop:"M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2",halal:"M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 2-2 7 0 8M16 11v10",move:"M3 12h15M13 6l6 6-6 6",stay:"M3 18V7M3 13h18v5M21 13a3 3 0 0 0-3-3h-7v3M7 10.5h.01"};
@@ -193,10 +212,10 @@ const ext=[];
 D.forEach((x,k)=>{
  const t=wd(x.d),{x:px,y:py}=pos[k];
  const kids=x.p.concat(x.stay?[["stay",x.stay[0],x.stay[1],x.stay[2]]]:[]);
- html+=`<div class="nd day${k===ti?" today":""}" id="n${k}" data-k="${k}" tabindex="0" role="button" style="left:${px-31}px;top:${py}px"><div class="bx"><span>DAY</span><em>${k+1}</em>${kids.length?'<i class="out"></i>':""}</div><span class="a">${t.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}</span><span class="b">${esc(x.title)}</span></div>`;
+ html+=`<div class="nd day${k===ti?" today":""}" id="n${k}" data-k="${k}" tabindex="0" role="button" style="left:${px-31}px;top:${py}px"><div class="bx"><span>DAY</span><em>${k+1}</em>${kids.length?'<i class="out"></i>':""}<b class="ck" aria-hidden="true">✓</b><b class="pn" aria-hidden="true">✎</b></div><span class="a">${t.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}</span><span class="b">${esc(x.title)}</span></div>`;
  let lx=px;
  kids.forEach((c,j)=>{const cx=px+NX*(j+1)+20,tt=T[c[0]];
-  html+=`<div class="nd ch${c[0]==="stay"?" stay":""}" data-k="${k}" tabindex="0" role="button" style="left:${cx-31}px;top:${py}px"><div class="bx"><i class="in"></i>${svgI(c[0],tt[0])}${j<kids.length-1?'<i class="out"></i>':""}</div><span class="a">${c[0]==="stay"?"Tonight":tt[2]}</span><span class="b">${esc(c[1])}</span></div>`;
+  html+=`<div class="nd ch${c[0]==="stay"?" stay":""}" data-k="${k}" data-key="${esc(k+":"+c[1])}" tabindex="0" role="button" style="left:${cx-31}px;top:${py}px"><div class="bx"><i class="in"></i>${svgI(c[0],tt[0])}${j<kids.length-1?'<i class="out"></i>':""}<b class="ck" aria-hidden="true">✓</b></div><span class="a">${c[0]==="stay"?"Tonight":tt[2]}</span><span class="b">${esc(c[1])}</span></div>`;
   const x1=lx+88+6,x2=cx-6,y=py+NS/2+2,m=(x2-x1)/2;paths+=`<path d="M${x1} ${y} C${x1+m} ${y},${x2-m} ${y},${x2} ${y}" stroke="#9a8f7c" stroke-width="2" fill="none"/>`;
   lx=cx});
  let end=lx+88+31;
@@ -209,6 +228,9 @@ const W=Math.max(...ext)+90,H=pos[D.length-1].y+NS+150;
 world.style.width=W+"px";world.style.height=H+"px";
 svg.setAttribute("width",W);svg.setAttribute("height",H);svg.innerHTML=paths;
 world.insertAdjacentHTML("beforeend",html);
+const marks=()=>{D.forEach((x,k)=>{const n=$("n"+k);n.classList.toggle("done",!!ST.done[k]);n.classList.toggle("noted",!!(ST.notes[k]||"").trim())});
+ document.querySelectorAll(".nd.ch").forEach(n=>n.classList.toggle("seen",!!ST.seen[n.dataset.key]))};
+marks();
 // pan + zoom
 const vp=$("vp");let v={x:0,y:0,s:1};
 const apply=()=>{world.style.transform=`translate(${v.x}px,${v.y}px) scale(${v.s})`;vp.style.backgroundSize=`${22*v.s}px ${22*v.s}px`;vp.style.backgroundPosition=`${v.x}px ${v.y}px`};
@@ -234,7 +256,8 @@ function open(k){cur=k;const x=D[k],t=wd(x.d);
  $("pmeta").textContent=`Day ${k+1} · ${t.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}${k===ti?" · Today":""}`;
  $("ptitle").textContent=x.title;
  const kids=(x.stay?[["stay",x.stay[0],x.stay[1],x.stay[2]]]:[]).concat(x.p);
- $("pbody").innerHTML=`<div class="meta">${esc(x.city)}</div>${x.warn?`<div class="wr">${esc(x.warn)}</div>`:""}${x.stay?`<div class="tn"><span>TONIGHT</span><div><b>${esc(x.stay[0])}</b><div lang="zh-CN">${esc(x.stay[1])}</div></div></div>`:""}<h3>Plan</h3>${x.steps.map(s=>`<div class="st"><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join("")}<h3>Places</h3>${kids.map(c=>{const tt=T[c[0]];return `<div class="pr"><div class="ic" style="background:${tt[0]}">${tt[1]}</div><div><div class="n">${esc(c[1])}</div>${c[3]!=="g"?`<div class="zh">${esc(c[2])}</div>`:""}</div><a href="${url(c[2],c[3],c[1])}" target="_blank" rel="noopener" ${c[3]!=="g"?`data-kw="${esc(c[3]+" "+c[2])}"`:""}>${c[3]==="g"?"Map":"Amap"}</a></div>`}).join("")}${x.tips?`<h3>Notes</h3><ul>${x.tips.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:""}`;
+ $("pprev").disabled=k===0;$("pnext").disabled=k===D.length-1;
+ $("pbody").innerHTML=`<div class="meta">${esc(x.city)}</div><div class="acts"><button id="pdone" type="button" class="${ST.done[k]?"on":""}" aria-pressed="${!!ST.done[k]}">${ST.done[k]?"✓ Day done":"Mark day done"}</button></div>${x.warn?`<div class="wr">${esc(x.warn)}</div>`:""}${x.stay?`<div class="tn"><span>TONIGHT</span><div><b>${esc(x.stay[0])}</b><div lang="zh-CN">${esc(x.stay[1])}</div></div></div>`:""}<h3>Plan</h3>${x.steps.map(s=>`<div class="st"><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join("")}<h3>Places</h3>${kids.map(c=>{const tt=T[c[0]];const key=k+":"+c[1],on=!!ST.seen[key];return `<div class="pr${on?" seen":""}"><button class="tk${on?" on":""}" type="button" data-key="${esc(key)}" aria-pressed="${on}" aria-label="${on?"Visited":"Mark visited"}: ${esc(c[1])}">${on?"✓":""}</button><div><div class="n">${esc(c[1])}</div>${c[3]!=="g"?`<div class="zh">${esc(c[2])}</div>`:""}</div><a href="${url(c[2],c[3],c[1])}" target="_blank" rel="noopener" ${c[3]!=="g"?`data-kw="${esc(c[3]+" "+c[2])}"`:""}>${c[3]==="g"?"Map":"Amap"}</a></div>`}).join("")}${x.tips?`<h3>Notes</h3><ul>${x.tips.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:""}<h3>My notes</h3><textarea id="pnote" placeholder="Add a comment for this day">${esc(ST.notes[k]||"")}</textarea><div class="saved" id="psaved">Saved on this phone</div>`;
  $("panel").classList.add("open");$("pbody").scrollTop=0;
 }
 const isAnd=/Android/i.test(navigator.userAgent);
@@ -243,14 +266,21 @@ $("pbody").addEventListener("click",e=>{const a=e.target.closest("a[data-kw]");i
  location.href="androidamap://poi?sourceApplication=tripcanvas&keywords="+encodeURIComponent(a.dataset.kw)+"&dev=0";
  setTimeout(()=>{if(!gone&&!document.hidden)location.href=web},1800)});
 $("close").addEventListener("click",()=>$("panel").classList.remove("open"));
-document.addEventListener("keydown",e=>{if(e.key==="Escape")$("panel").classList.remove("open")});
+$("pbody").addEventListener("click",e=>{
+ if(e.target.closest("#pdone")){ST.done[cur]=!ST.done[cur];save();marks();const b=$("pdone");b.classList.toggle("on",ST.done[cur]);b.setAttribute("aria-pressed",ST.done[cur]);b.textContent=ST.done[cur]?"✓ Day done":"Mark day done";return}
+ const t=e.target.closest(".tk");if(t){const key=t.dataset.key;ST.seen[key]=!ST.seen[key];save();marks();const on=ST.seen[key];t.classList.toggle("on",on);t.textContent=on?"✓":"";t.setAttribute("aria-pressed",on);t.closest(".pr").classList.toggle("seen",on)}});
+let nt;$("pbody").addEventListener("input",e=>{if(e.target.id!=="pnote")return;ST.notes[cur]=e.target.value;$("psaved").textContent="Saving…";clearTimeout(nt);nt=setTimeout(()=>{save();marks();$("psaved").textContent="Saved on this phone"},400)});
+$("pprev").addEventListener("click",()=>go(cur-1));$("pnext").addEventListener("click",()=>go(cur+1));
+let sw=null;$("panel").addEventListener("touchstart",e=>{if(e.target.closest("textarea"))return;const t=e.touches[0];sw={x:t.clientX,y:t.clientY}},{passive:true});
+$("panel").addEventListener("touchend",e=>{if(!sw)return;const t=e.changedTouches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y;sw=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1))},{passive:true});
+document.addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("textarea"))return;if(e.key==="Escape")$("panel").classList.remove("open");if($("panel").classList.contains("open")&&(e.key==="ArrowRight"||e.key==="ArrowLeft"))go(cur+(e.key==="ArrowRight"?1:-1))});
 const go=k=>{k=Math.max(0,Math.min(D.length-1,k));focus(k);open(k)};
 $("prev").addEventListener("click",()=>go(cur-1));$("next").addEventListener("click",()=>go(cur+1));$("today").addEventListener("click",()=>go(home));
 $("zin").addEventListener("click",()=>{const r=vp.getBoundingClientRect();zoomAt(1.2,r.width/2,r.height/2)});
 $("zout").addEventListener("click",()=>{const r=vp.getBoundingClientRect();zoomAt(1/1.2,r.width/2,r.height/2)});
 $("fit").addEventListener("click",fit);
 const tick=()=>{$("clock").textContent="China "+new Date().toLocaleTimeString("en-GB",{timeZone:"Asia/Shanghai",hour:"2-digit",minute:"2-digit"})};tick();setInterval(tick,30000);
-focus(home);if(ti>=0)open(ti);
+focus(home);if(hk>=0&&hk<D.length)open(hk);else if(ti>=0)open(ti);
 }
 </script>
 </body>
