@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yunnan + Harbin trip, hour by hour</title>
+<meta name="claude:search" content="An hour-by-hour Gantt chart of an 18-day January trip from Bahrain through Yunnan and Harbin and home via Kuala Lumpur. One row per day on a 24-hour local-time axis, with flights, trains, cars, hotel stays, sights and meals as coloured bars, time-zone jumps marked, and a list view.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f8f2e8;--surface:#fffcf6;--ink:#213a2b;--mut:#4a5a50;--line:#e2d9c8;--grid:#ece4d4;--grn:#254030;--ter:#9a4a24;--sand:#e9c9a8;--sel:#b65f34;
+ --flight:#2f6fa8;--train:#c0602f;--car:#00957c;--meal:#d49a1f;--sight:#7a4fa0;--wait:#8c8576;--stay:#cdbf9f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.4 Inter,"PingFang SC","Noto Sans SC",system-ui,sans-serif;color-scheme:light}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+#bar{position:fixed;inset:0 0 auto 0;height:56px;display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--grn);color:#f8f2e8;z-index:20}
+#bar h1{font:600 19px Oswald,Inter,sans-serif;text-transform:uppercase;letter-spacing:.01em;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar .sp{flex:1}
+#bar a,#bar button{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:0;background:var(--sand);color:var(--grn);font-weight:700;font-size:13px;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
+#bar button.ghost{background:transparent;color:var(--sand);border:1.5px solid var(--sand)}
+@media(max-width:600px){#bar h1{font-size:15px}#bar a,#bar button{padding:0 10px;font-size:12px}}
+#top{position:fixed;top:56px;left:0;right:0;z-index:15;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 14px 6px}
+#legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mut)}
+#legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#legend i{width:16px;height:10px;border-radius:3px;display:inline-block}
+#legend i.hat{background:repeating-linear-gradient(135deg,#bdb39f 0 3px,transparent 3px 6px);border:1px solid #bdb39f}
+#legend i.apx{border:1.5px dashed var(--mut);background:transparent}
+#ctl{display:flex;gap:6px;margin-top:7px;align-items:center;flex-wrap:wrap}
+#ctl button{min-height:36px;min-width:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--grn);font-weight:700;cursor:pointer}
+#ctl button.main{background:var(--sel);border-color:var(--sel);color:#fff}
+#ctl button[aria-pressed="true"]{background:var(--grn);border-color:var(--grn);color:#fff}
+#ctl small{color:var(--mut);font-size:12px;margin-left:4px}
+button:focus-visible,.bar:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+
+#wrap{position:fixed;left:0;right:0;bottom:0;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--surface)}
+#chart{position:relative}
+.axis{position:sticky;top:0;z-index:6;display:flex;background:var(--surface);border-bottom:1px solid var(--line);height:26px}
+.corner{position:sticky;left:0;z-index:7;background:var(--surface);border-right:1px solid var(--line);font:600 11px Inter;color:var(--mut);display:flex;align-items:center;padding-left:8px;letter-spacing:.06em;text-transform:uppercase}
+.hours{position:relative;height:26px}
+.hours span{position:absolute;top:6px;font-size:11.5px;color:var(--mut);transform:translateX(-50%);font-variant-numeric:tabular-nums}
+.city{display:flex;position:relative;background:var(--bg);border-bottom:1px solid var(--line);height:24px}
+.city b{position:sticky;left:0;padding:3px 10px;font:600 13px Oswald,Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--ter);white-space:nowrap}
+.row{display:flex;border-bottom:1px solid var(--line);position:relative}
+.row.today .lab{background:#f3dcc8}
+.lab{position:sticky;left:0;z-index:5;background:var(--surface);border-right:1px solid var(--line);padding:6px 8px;display:flex;flex-direction:column;justify-content:center;gap:1px}
+.lab .d{font:600 15px/1.1 Oswald,Inter,sans-serif;text-transform:uppercase;color:var(--grn)}
+.lab .w{font-size:11px;font-weight:700;color:var(--ter);text-transform:uppercase;letter-spacing:.06em}
+.lab .z{font-size:10.5px;color:var(--mut);line-height:1.2}
+.lab .t{font-size:11px;color:var(--mut);line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.plot{position:relative;background-image:linear-gradient(to right,var(--grid) 1px,transparent 1px)}
+.plot .night{position:absolute;top:0;bottom:0;background:rgba(37,64,48,.035);pointer-events:none}
+.bar{position:absolute;height:24px;border-radius:4px;display:flex;align-items:center;gap:5px;padding:0 6px 0 9px;font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;cursor:pointer;border:0;text-align:left;box-shadow:inset 0 0 0 1px rgba(0,0,0,.04)}
+.bar::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.bar.apx{background-image:none!important;box-shadow:none;outline:1.5px dashed var(--c);outline-offset:-1.5px}
+.bar .tg{flex:none;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:1px 5px;border-radius:3px;background:#fff;color:var(--ter);border:1px solid #e2cfb0}
+.bar.tz{background:repeating-linear-gradient(135deg,#d6cdb9 0 4px,transparent 4px 8px)!important;color:var(--mut);font-weight:600;box-shadow:inset 0 0 0 1px #d6cdb9}
+.bar.tz::before{display:none}
+.bar.stay{height:18px;border-radius:4px;font-size:11px;font-weight:600;color:#4a3a1c}
+.bar.stay::before{width:3px}
+.bar.wait{color:var(--mut)}
+.olab{position:absolute;height:24px;display:flex;align-items:center;font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap;pointer-events:none}
+.olab.st{height:18px;font-size:11px;color:#4a3a1c}
+.pin{position:absolute;height:24px;display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--ter);white-space:nowrap;cursor:pointer;border:0;background:transparent;padding:0}
+.pin i{flex:none;width:11px;height:11px;transform:rotate(45deg);background:var(--sel);border:2px solid var(--surface);margin-left:-6px}
+.cont{position:absolute;top:50%;font-size:14px;font-weight:700;color:var(--flight);transform:translateY(-50%)}
+.now{position:absolute;top:0;bottom:0;width:2px;background:#c0392b;z-index:4;pointer-events:none}
+.now::before{content:"now";position:absolute;top:2px;left:4px;font-size:10px;font-weight:700;color:#c0392b;text-transform:uppercase}
+
+#list{display:none;padding:10px 14px 40px;background:var(--bg)}
+#list.on{display:block}
+#list h3{font:600 16px Oswald,Inter,sans-serif;text-transform:uppercase;color:var(--grn);margin:18px 0 4px}
+#list h3 small{font:600 11px Inter;color:var(--ter);letter-spacing:.06em;margin-left:6px}
+#list .z{font-size:12px;color:var(--mut);margin-bottom:4px}
+#list table{width:100%;border-collapse:collapse;font-size:13px}
+#list td{padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+#list td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600;width:1%}
+#list td:nth-child(2){width:1%;white-space:nowrap}
+#list .k{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--mut)}
+#list .k i{width:10px;height:10px;border-radius:2px;background:var(--c)}
+#list .tg{font-size:10px;font-weight:700;text-transform:uppercase;color:var(--ter);margin-left:4px;white-space:nowrap}
+
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -8px 30px rgba(37,64,48,.15);padding:14px 18px 22px;transform:translateY(105%);transition:transform .2s ease;max-height:60vh;overflow:auto}
+#sheet.open{transform:none}
+@media(min-width:760px){#sheet{left:auto;right:16px;bottom:16px;width:380px;border-radius:14px;border:1px solid var(--line)}}
+#sheet .hd{display:flex;align-items:flex-start;gap:10px}
+#sheet .hd div{flex:1}
+#sheet .kind{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ter)}
+#sheet .kind i{width:12px;height:12px;border-radius:3px;background:var(--c)}
+#sheet h2{font:600 19px/1.2 Inter,sans-serif;margin:4px 0 2px;color:var(--grn)}
+#sheet .tm{font-weight:700;font-variant-numeric:tabular-nums}
+#sheet .tg{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;padding:2px 7px;border-radius:4px;background:#f3dcc8;color:#7a3a1b;margin:6px 6px 0 0}
+#sheet p{margin:8px 0 0;color:var(--mut)}
+#sheet .x{flex:none;width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--grn);font-size:18px;cursor:pointer}
+#foot{font-size:12px;color:var(--mut);padding:10px 14px 30px;background:var(--bg);line-height:1.5}
+</style>
+</head>
+<body>
+<div id="bar"><h1>Trip hour by hour</h1><span class="sp"></span><a id="canvas" href="./" hidden>Canvas</a><button id="view" class="ghost" type="button" aria-pressed="false">List</button></div>
+<div id="top">
+ <div id="legend"></div>
+ <div id="ctl"><button id="today" class="main" type="button">Today</button><button id="zout" type="button" aria-label="Zoom out">−</button><button id="zin" type="button" aria-label="Zoom in">+</button><small id="stat"></small></div>
+</div>
+<div id="wrap"><div id="chart"></div><div id="list"></div><div id="foot"></div></div>
+<aside id="sheet" aria-live="polite"><div class="hd"><div><span class="kind" id="skind"></span><h2 id="stitle"></h2><div class="tm" id="stime"></div><div id="stags"></div></div><button class="x" id="sclose" type="button" aria-label="Close">×</button></div><p id="snote"></p></aside>
+
+<script>
+{
+// ---- Kinds -------------------------------------------------------------
+const K={
+ flight:["Flight","var(--flight)"],
+ train:["Train","var(--train)"],
+ car:["Car, taxi, DiDi, metro","var(--car)"],
+ wait:["Airport or station time","var(--wait)"],
+ stay:["Hotel stay","var(--stay)"],
+ sight:["Sights and activities","var(--sight)"],
+ meal:["Meals and coffee","var(--meal)"],
+ tz:["Clock change","#bdb39f"],
+ pin:["Reminder","var(--sel)"]};
+const TINT={flight:"#dce7f2",train:"#f5e0d4",car:"#d2ede7",wait:"#ece8df",stay:"#efe6d1",sight:"#e7def0",meal:"#f6ead0"};
+
+// ---- Data --------------------------------------------------------------
+// Each item: [start, end, kind, label, flags, note]
+// Times are the local clock where you are on that row. flags: a = approximate (no set time),
+// n = not booked yet, c = conflict between sources. Pins use start only.
+const BF=" Breakfast for 2 is included in the rate.";
+const NOBF=" Breakfast is not included in this rate.";
+const S={
+ atour:["Atour, Kunming · breakfast incl.","Atour Hotel Kunming Green Lake, 2 nights (10–12 Jan). Check-in 14:00, check-out 12:00."+BF+" Buffet is ¥48 a person if bought separately."],
+ dali:["Landscape Hotel, Dali","Landscape Hotel, Dali Old Town, 3 nights (12–15 Jan). Check-in 14:00, check-out 12:00."+NOBF],
+ shaxi:["Aoding Courtyard, Shaxi","Shaxi Aoding Courtyard, 1 night (15 Jan). Check-in 14:00, check-out 08:00–12:00."+NOBF],
+ lij:["Yangguang Courtyard, Lijiang","Yangguang Lijiang Courtyard, near the South Gate, 3 nights (16–19 Jan). Check-in 14:00, check-out 12:00."+NOBF+" No heating listed: ask for electric blankets."],
+ baiyi:["Baiyi, Pu'er · breakfast incl.","Baiyi Hotel, Pu'er, 3 nights (19–22 Jan). Check-in 14:00, check-out 12:00."+BF+" Buffet is ¥28 a person if bought separately. Guest laundry for the rest day."],
+ jm:["Yunjing homestay, Jingmai","Yunjing Tingshan Guanhai Homestay, Jingmai Mountain, 1 night (22 Jan). Front desk 08:00–22:00. Cars stop at the village entrance."+NOBF+" Halal dinner and breakfast still to agree with the host."],
+ hrb:["Baroque Hotel, Harbin","Baroque Hotel Harbin, Chinese Baroque quarter, 3 nights (23–26 Jan). Check-in 14:00, check-out 12:00."+NOBF+" Late arrival 22:00 on 23 Jan."]};
+const st=(a,b,k,f)=>[a,b,"stay",S[k][0],f||"",S[k][1]];
+const CN="China time (UTC+8)";
+const R=[
+{d:"2027-01-09",city:"Travel",z:"Bahrain UTC+3 → Abu Dhabi UTC+4",t:"Fly out",clk:[[0,18,3],[19,24,4]],it:[
+ ["13:00","15:00","car","Drive to Bahrain airport|Drive to Bahrain airport via the causeway","a","Leave at 13:00 and allow plenty of time for the causeway. Arrival time at the airport is an estimate."],
+ ["15:00","16:50","wait","Check in, Bahrain|Bahrain airport: check in","a","Time at the airport before EY644."],
+ ["16:50","18:00","flight","EY644 to Abu Dhabi|EY644 Bahrain → Abu Dhabi","","Departs 16:50 Bahrain time, lands 19:00 Abu Dhabi time. About 1 h 10 m in the air, drawn on the Bahrain clock."],
+ ["18:00","19:00","tz","Clock +1 h","","Abu Dhabi is one hour ahead of Bahrain. From here this row is on Abu Dhabi time."],
+ ["19:00","21:20","wait","Abu Dhabi layover|Abu Dhabi layover, 2 h 20 m","",""],
+ ["21:20","24:00","flight","EY888 to Beijing, overnight|EY888 Abu Dhabi → Beijing (overnight)","","Departs 21:20 Abu Dhabi time and lands 08:45 China time on Sun 10 Jan, about 7 h 25 m in the air. It carries on in the next row."]]},
+{d:"2027-01-10",city:"Kunming",z:"Abu Dhabi clock → China UTC+8",t:"Into China",clk:[[0,4.75,4],[8.75,24,8]],it:[
+ ["00:00","04:45","flight","EY888 to Beijing|EY888 continues to Beijing","","Still in the air. These hours are on the Abu Dhabi clock."],
+ ["04:45","08:45","tz","Clock +4 h (China time)|Clock +4 h on landing","","China is four hours ahead of Abu Dhabi. These four hours are skipped. From landing, everything is on China time (UTC+8) until you get home."],
+ ["08:45","12:30","wait","Beijing: immigration, re-check bags|Beijing Daxing: immigration, customs, re-check bags","","First entry into China. Trip.com warns bags may need collecting and re-checking. 3 h 45 m between flights."],
+ ["12:30","15:50","flight","MU5702 to Kunming|MU5702 (sold as EY5863) Beijing → Kunming","",""],
+ ["15:50","16:30","wait","Bags, driver|Kunming airport: bags, meet the driver","a",""],
+ ["16:30","17:30","car","Car to hotel|Booked car to the Atour","a","Booked meet-and-greet car (economy). The day plan has it at 16:30; the drive time is an estimate."],
+ ["18:00","19:30","sight","Green Lake gulls|Green Lake and the black-headed gulls","a","Evening plan, no set time."],
+ ["19:30","21:00","meal","Shuncheng halal street|Shuncheng halal food street","a","Evening plan, no set time."],
+ st("17:30","24:00","atour","a")]},
+{d:"2027-01-11",city:"Kunming",z:CN,t:"Free day in Kunming",it:[
+ st("00:00","24:00","atour"),
+ ["08:00","09:00","meal","Breakfast incl.|Breakfast at the Atour (included in the rate)","a",""],
+ ["09:30","13:00","sight","Museum, or Haigeng Dam + Western Hills|Option A: Provincial Museum · Option B: Haigeng Dam, Western Hills","a","Pick one in the morning. No set times."],
+ ["14:00","16:00","meal","Wenlin St coffee|Coffee: Wenlin St and Qianju St cafés, Cuihu Coffee Culture Center","a",""],
+ ["16:00","18:30","sight","Winter gear shopping|Shopping: down parka, fleece-lined trousers, thermals","a",""],
+ ["20:00","","pin","Cableway slots for 18 Jan go on sale","","Jade Dragon Glacier cableway real-name timed slots open at 20:00 China time."]]},
+{d:"2027-01-12",city:"Dali",z:CN,t:"Train to Dali|High-speed train Kunming → Dali, about 2–2.5 h",it:[
+ st("00:00","09:00","atour","a"),
+ ["07:30","08:30","meal","Breakfast incl.|Breakfast at the Atour (included in the rate)","a",""],
+ ["09:00","09:30","car","Taxi|Taxi to Kunming station","a",""],
+ ["09:30","12:00","train","Train to Dali|High-speed train Kunming → Dali, about 2–2.5 h","an","Not booked yet. Tickets go on sale Tue 29 Dec. The plan only says morning, so these times are a placeholder."],
+ ["12:00","12:45","car","Taxi to Old Town|Taxi from Dali station (Xiaguan) to the Old Town","a",""],
+ ["14:00","17:30","sight","Old Town or Three Pagodas|Old Town lanes, or the Three Pagodas","a",""],
+ ["18:30","20:30","meal","Night market, Selemu dinner|Renmin Rd night market; halal dinner at Selemu","a",""],
+ st("12:45","24:00","dali","a")]},
+{d:"2027-01-13",city:"Dali",z:CN,t:"Erhai west shore",it:[
+ st("00:00","24:00","dali"),
+ ["09:00","12:00","sight","E-bike Erhai west shore|E-bike the Erhai west shore from Longkan Pier","a","About ¥15 an hour."],
+ ["13:30","16:30","sight","Tie-dye, Zhoucheng or Xizhou|Tie-dye workshop in Zhoucheng, or Xizhou old town","a","Workshop about ¥110–130."],
+ ["16:30","17:30","meal","Tian Coffee|Tian Coffee, Xizhou","a",""]]},
+{d:"2027-01-14",city:"Dali",z:CN,t:"Cangshan",it:[
+ st("00:00","24:00","dali"),
+ ["09:00","13:00","sight","Cangshan cableway, Jade Belt Rd|Gantong cableway, then the Jade Belt Road walk","a","Snow or ice can close the upper section. Backup: Three Pagodas."],
+ ["14:30","17:00","meal","Cafés or rest|Old Town cafés, or rest","a",""]]},
+{d:"2027-01-15",city:"Shaxi",z:CN,t:"Shaxi Friday market|Friday market, Sideng Square, Yujin Bridge",it:[
+ st("00:00","08:30","dali"),
+ ["08:30","10:30","car","DiDi to Shaxi|DiDi Dali → Shaxi with luggage, 2–3 h","a","Leaves 08:30. Larger car, about ¥300–400. Arrival is an estimate."],
+ ["10:30","14:00","sight","Shaxi Friday market|Friday market, Sideng Square, Yujin Bridge","a","The market runs from about 9–10 am to about 2 pm."],
+ ["18:00","19:30","sight","Lantern walk|Lantern-lit evening walk","a",""],
+ st("14:00","24:00","shaxi","a")]},
+{d:"2027-01-16",city:"Lijiang",z:CN,t:"Shibao and Lijiang",it:[
+ st("00:00","09:00","shaxi"),
+ ["09:00","10:30","car","Host's car to Shibao|Host's car Shaxi → Shibao Mountain","a","Leaves 09:00, ¥800 agreed with the host (per the day plan). Drive time is an estimate."],
+ ["10:30","12:00","sight","Shibao grottoes|Shibao Mountain grottoes, 1.5 h stop","",""],
+ ["12:00","15:00","car","Host's car to Lijiang|Host's car on to Lijiang","a","Drive time is an estimate. The Old Town is car-free: ask the hotel where the car can meet you."],
+ ["18:30","20:30","sight","Old Town night walk|Lijiang Old Town night walk, Sifang Street","a",""],
+ st("15:00","24:00","lij","a")]},
+{d:"2027-01-17",city:"Lijiang",z:CN,t:"Tiger Leaping Gorge|Upper Gorge boardwalk to Tiger Leaping Stone",it:[
+ st("00:00","08:00","lij"),
+ ["08:00","16:00","car","Booked car, gorge day trip|Booked car: Tiger Leaping Gorge day trip, 8 h","c","Booked: pick-up 08:00 at the hotel and back, 8 hours / 100 km. The day plan on the canvas says 07:00 and back by 13:00, which doesn't match the booking."],
+ ["10:00","13:00","sight","Tiger Leaping Gorge|Upper Gorge boardwalk to Tiger Leaping Stone","a",""],
+ ["13:00","13:45","meal","Packed lunch|Packed halal lunch","a",""],
+ ["16:30","18:30","sight","Rest or Shuhe|Rest, Shuhe old town or Baisha","a",""],
+ st("16:00","24:00","lij","a")]},
+{d:"2027-01-18",city:"Lijiang",z:CN,t:"Jade Dragon Snow Mountain",it:[
+ st("00:00","07:15","lij","a"),
+ ["07:15","08:15","car","Taxi to mountain|Taxi or DiDi to Jade Dragon","a",""],
+ ["08:15","13:00","sight","Jade Dragon glacier cableway|Glacier Park cableway to 4,506 m (timed slot)","a","Real-name timed slot, booked 11 Jan. Backup if it closes: Blue Moon Valley."],
+ ["13:30","15:00","sight","Baisha|Baisha village","a",""],
+ ["15:00","16:00","meal","Baisha coffee|Jilu Coffee or the Baisha Coffee Museum","a",""],
+ ["16:00","17:00","car","Taxi back|Taxi back to Lijiang","a",""],
+ ["20:00","","pin","Pack for the early train","a",""],
+ st("17:00","24:00","lij","a")]},
+{d:"2027-01-19",city:"Pu'er",z:CN,t:"Two trains south",it:[
+ st("00:00","08:15","lij","a"),
+ ["08:15","08:45","car","Taxi|Taxi to Lijiang station","a",""],
+ ["09:09","14:11","train","C396 to Kunming South|C396 Lijiang → Kunming South","n","Not booked yet. Tickets go on sale Tue 5 Jan."],
+ ["14:11","15:06","wait","Change trains|Change at Kunming South","a",""],
+ ["15:06","18:30","train","Train to Pu'er|Pu'er train (one of 15:06, 15:35, 16:00, 16:29)","an","Not booked yet, on sale Tue 5 Jan. Options from the same station: C311 15:06, C277 15:35, C315 16:00, D271 16:29. Arrival about 18:00–19:00."],
+ ["18:30","19:15","car","Taxi to hotel|Taxi to the Baiyi","a",""],
+ st("19:15","24:00","baiyi","a")]},
+{d:"2027-01-20",city:"Pu'er",z:CN,t:"Rest day",it:[
+ st("00:00","24:00","baiyi"),
+ ["08:00","09:00","meal","Breakfast incl.|Breakfast at the Baiyi (included in the rate)","a",""],
+ ["09:00","12:00","sight","Laundry and rest","a",""],
+ ["14:00","16:30","sight","Chama Ancient City","a",""],
+ ["16:30","18:00","meal","Simao Old St cafés|Simao Old Street cafés","a",""]]},
+{d:"2027-01-21",city:"Pu'er",z:CN,t:"Nature and coffee",it:[
+ st("00:00","24:00","baiyi"),
+ ["07:30","08:15","meal","Breakfast incl.|Breakfast at the Baiyi (included in the rate)","a",""],
+ ["08:30","12:30","sight","Sun River Forest Park tour|Private tour: Sun River Forest Park, Rhino Land","a","Starts 08:30. End time is an estimate."],
+ ["13:30","17:30","sight","Coffee estate|Coffee estate visit (asked for Yeyatang Valley)","a","Cherry picking, roasting and cupping are paid on site."]]},
+{d:"2027-01-22",city:"Jingmai",z:CN,t:"Jingmai tea mountain",it:[
+ st("00:00","09:00","baiyi"),
+ ["08:00","08:45","meal","Breakfast incl.|Breakfast at the Baiyi (included in the rate)","a",""],
+ ["09:00","13:00","car","DiDi to Jingmai|DiDi Pu'er → Jingmai, 3–4 h","","About ¥450–650. The homestay meets you at the Wengji village entrance at 13:00."],
+ ["14:00","17:00","sight","Tea, Wengji village walk|Tea by the fire pit, tea-mountain walk, Wengji village","a",""],
+ ["17:30","18:45","sight","Sunset|Sunset over the tea terraces","a",""],
+ ["19:00","20:00","meal","Dinner (arrange halal)|Dinner at the homestay (halal still to arrange)","a","Halal dinner not yet agreed with the host."],
+ st("13:00","24:00","jm")]},
+{d:"2027-01-23",city:"Harbin",z:CN,t:"South to north",it:[
+ st("00:00","09:00","jm"),
+ ["08:00","08:45","meal","Breakfast (arrange halal)|Breakfast at the homestay (halal still to arrange)","a",""],
+ ["09:00","12:30","car","Driver to Jinghong airport|Driver to Jinghong airport, 3–3.5 h","a","Pick-up 09:00 arranged through the host, ¥450. Still to confirm in writing with the driver. Arrival is an estimate."],
+ ["12:30","15:15","wait","Check in together|Jinghong airport: check in together","a","Check in together: 20 kg checked + 8 kg cabin each."],
+ ["15:15","22:00","flight","3U6016 to Harbin, via Hefei|3U6016 Jinghong → Harbin, 1 stop in Hefei","","Sold as CZ4608. 6 h 45 m with a 1-hour stop in Hefei."],
+ ["22:00","23:15","car","Car to hotel|Booked car to the Baroque Hotel","a","Booked meet-and-greet car (economy). Drive time is an estimate. About −24 °C on arrival."],
+ st("23:15","24:00","hrb","a")]},
+{d:"2027-01-24",city:"Harbin",z:CN,t:"Ice and Snow World|Ice and Snow World, stay for the lights",it:[
+ st("00:00","24:00","hrb"),
+ ["10:30","13:30","sight","Central St, St Sophia|Central Street and St Sophia Cathedral","a",""],
+ ["14:15","15:00","car","Metro|Metro to Ice and Snow World (exit 3)","a",""],
+ ["15:00","20:00","sight","Ice and Snow World|Ice and Snow World, stay for the lights","a","Enter about 15:00. Sunset about 16:30. Leaving time is an estimate."]]},
+{d:"2027-01-25",city:"Harbin",z:CN,t:"Frozen Songhua River|Frozen Songhua River: ice walk, sleds, skating",it:[
+ st("00:00","24:00","hrb"),
+ ["09:30","12:30","sight","Frozen Songhua River|Frozen Songhua River: ice walk, sleds, skating","a",""],
+ ["13:30","16:30","sight","Tiger Park or Central St|Siberian Tiger Park (closes 16:30), or Central Street","a",""],
+ ["18:30","20:00","meal","Xiangqing halal dinner|Halal dinner, Xiangqing Restaurant","a",""],
+ ["21:00","","pin","Weigh bags, Malaysia arrival card|Weigh bags; Malaysia arrival card for both","a","40 kg each in max 2 pieces, no bag over 23 kg, backpack 5 kg for Juneyao."]]},
+{d:"2027-01-26",city:"Travel",z:"China UTC+8 → Kuala Lumpur UTC+8",t:"Home, part 1",it:[
+ st("00:00","09:00","hrb"),
+ ["09:00","09:45","car","Car to airport|Booked car to Harbin airport T2","a","Booked, 09:00 from the hotel. Drive time is an estimate."],
+ ["09:45","12:45","wait","Harbin airport|Harbin airport, 3 h early","a",""],
+ ["12:45","15:50","flight","HO1180 to Shanghai|HO1180 Harbin → Shanghai Pudong","",""],
+ ["15:50","17:25","wait","China exit, Pudong|Pudong T2: China exit immigration","","Bags go through. No terminal change."],
+ ["17:25","23:25","flight","HO1353 to Kuala Lumpur|HO1353 Shanghai → Kuala Lumpur","","Kuala Lumpur is on the same clock as China (UTC+8)."],
+ ["23:25","24:00","wait","KL self-transfer|KL self-transfer: immigration, collect bags, Air Arabia check-in","","Separate tickets: collect bags and check in again. Continues in the next row."]]},
+{d:"2027-01-27",city:"Travel",z:"Kuala Lumpur clock (UTC+8)",t:"Home, part 2",clk:[[0,10.67,8]],it:[
+ ["00:00","03:10","wait","KL self-transfer|KL self-transfer continues (KLIA T1)","",""],
+ ["03:10","10:40","flight","G9803 to Sharjah|G9803 Kuala Lumpur → Sharjah","","Departs 03:10 KL time, lands 06:40 Sharjah time, about 7 h 30 m in the air. Drawn here on the KL clock; the next row picks up on UAE time."]]},
+{d:"2027-01-27",city:"",z:"UAE UTC+4 → Saudi UTC+3",t:"Same day, UAE clock",sub:1,clk:[[6.67,9.75,4]],it:[
+ ["00:00","06:40","tz","Clock −4 h: still on G9803|Clock −4 h: these hours are G9803 again","","UAE is four hours behind Kuala Lumpur, so the early hours of 27 Jan happen twice. You are on G9803 (row above)."],
+ ["06:40","08:15","wait","Sharjah transfer|Sharjah transfer, bags go through","",""],
+ ["08:15","09:45","flight","G9163 to Dammam|G9163 Sharjah → Dammam","","Departs 08:15 Sharjah time, lands 08:45 Dammam time (Saudi is one hour behind UAE). About 1 h 30 m, drawn on the Sharjah clock."],
+ ["09:45","","pin","Home 08:45 Dammam time|Home: 08:45 Dammam time","",""]]}
+];
+
+// ---- Helpers -----------------------------------------------------------
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const h=t=>{if(!t)return null;const[a,b]=t.split(":").map(Number);return a+b/60};
+const fmtD=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(Date.UTC(y,m-1,d))};
+const LW=()=>innerWidth<600?96:150;
+let PX=innerWidth<600?40:56;
+const LANE=28,TOPPAD=6;
+const onGh=/github\.io$/.test(location.hostname);
+if(onGh)$("canvas").hidden=false;
+
+$("legend").innerHTML=["flight","train","car","wait","stay","sight","meal"].map(k=>`<span><i style="background:${TINT[k]};border-left:4px solid ${K[k][1]}"></i>${K[k][0]}</span>`).join("")+
+ `<span><i class="apx"></i>Approximate time</span><span><i class="hat"></i>Clock change</span><span><i style="width:11px;height:11px;transform:rotate(45deg);background:var(--sel)"></i>Reminder</span>`;
+
+// lane packing: stays go in their own bottom lane
+const sh=x=>x[3].split("|")[0],lg=x=>x[3].split("|").pop();
+const tw=(t,x)=>t.length*6.7+18+((x&&x[4].match(/[nc]/g))||[]).length*62; // estimated label width in px
+function pack(items){
+ const lanes=[],out=[];
+ items.filter(x=>x[2]!=="stay").map(x=>{const s=h(x[0]),w=tw(sh(x),x);
+  if(x[2]==="pin")return{x,s,e:s+(w+4)/PX,in:true};
+  const e=h(x[1]),fit=(e-s)*PX>=w;if(fit)return{x,s,e,in:true};
+  if(e*PX+w+6>24*PX)return{x,s:s-(w+6)/PX,e,in:false,left:true}; // no room on the right: label goes left
+  return{x,s,e:e+(w+6)/PX,in:false}}).sort((a,b)=>a.s-b.s).forEach(o=>{
+  let L=lanes.findIndex(end=>end<=o.s+2/PX);if(L<0){L=lanes.length;lanes.push(0)}lanes[L]=o.e;out.push([o.x,L,o.in,o.left])});
+ return{out,n:Math.max(1,lanes.length)};
+}
+function nowFor(r){ // returns hour on this row's clock if the current moment falls on it
+ const clk=r.clk||[[0,24,8]];const ms=Date.now();
+ for(const[a,b,o]of clk){const t=new Date(ms+o*36e5);const ds=t.toISOString().slice(0,10);if(ds!==r.d)continue;const hr=t.getUTCHours()+t.getUTCMinutes()/60;if(hr>=a&&hr<b)return hr}
+ return null;
+}
+let todayRow=-1;
+function render(){
+ const lw=LW(),W=24*PX;
+ let html=`<div class="axis" style="width:${lw+W}px"><div class="corner" style="width:${lw}px;flex:none">Day</div><div class="hours" style="width:${W}px">`;
+ for(let i=0;i<=24;i+=(PX<34?3:PX<50?2:1))html+=`<span style="left:${Math.min(Math.max(i*PX,10),W-10)}px">${String(i).padStart(2,"0")}</span>`;
+ html+=`</div></div>`;
+ let lastCity="",dayN=0;todayRow=-1;
+ R.forEach((r,ri)=>{
+  if(!r.sub)dayN++;
+  if(r.city&&r.city!==lastCity){html+=`<div class="city" style="width:${lw+W}px"><b>${esc(r.city)}</b></div>`;lastCity=r.city}
+  const p=pack(r.it),stays=r.it.filter(x=>x[2]==="stay");
+  const hgt=TOPPAD+p.n*LANE+(stays.length?22:0)+6;
+  const nh=nowFor(r);if(nh!==null)todayRow=ri;
+  const dt=fmtD(r.d);
+  html+=`<div class="row${nh!==null?" today":""}" id="r${ri}" style="width:${lw+W}px;height:${hgt}px"><div class="lab" style="width:${lw}px;flex:none">`+
+   (r.sub?`<span class="w">same day</span>`:`<span class="w">Day ${dayN} · ${dt.toLocaleDateString("en-GB",{weekday:"short",timeZone:"UTC"})}</span><span class="d">${dt.toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"})}</span>`)+
+   `<span class="t">${esc(r.t)}</span><span class="z">${esc(r.z)}</span></div><div class="plot" style="width:${W}px;background-size:${PX}px 100%">`+
+   `<div class="night" style="left:0;width:${7*PX}px"></div><div class="night" style="left:${21*PX}px;width:${3*PX}px"></div>`;
+  p.out.forEach(([x,L,fit,left])=>{
+   const k=x[2],s=h(x[0]),top=TOPPAD+L*LANE,id=`${ri}-${r.it.indexOf(x)}`;
+   if(k==="pin"){html+=`<button class="pin" type="button" data-id="${id}" style="left:${s*PX}px;top:${top}px"><i></i>${esc(sh(x))}</button>`;return}
+   const e=h(x[1]),w=Math.max((e-s)*PX-2,6);
+   const tags=(x[4].includes("n")?`<span class="tg">not booked</span>`:"")+(x[4].includes("c")?`<span class="tg">check</span>`:"");
+   html+=`<button class="bar ${k}${x[4].includes("a")?" apx":""}" type="button" data-id="${id}" aria-label="${esc(x[0]+" to "+x[1]+", "+lg(x))}" title="${esc(x[0]+"–"+x[1]+" "+lg(x))}" style="--c:${K[k][1]};background:${TINT[k]||""};left:${s*PX+1}px;top:${top}px;width:${w}px">${fit?tags+esc(sh(x)):""}</button>`;
+   if(!fit)html+=`<span class="olab" style="${left?`right:${W-s*PX+5}px`:`left:${e*PX+5}px`};top:${top}px">${tags}${esc(sh(x))}</span>`;
+   if(k==="flight"&&x[1]==="24:00")html+=`<span class="cont" style="left:${24*PX-12}px;top:${top+12}px">›</span>`;
+  });
+  const sTop=TOPPAD+p.n*LANE+2;
+  stays.forEach(x=>{const s=h(x[0]),e=h(x[1]),id=`${ri}-${r.it.indexOf(x)}`;
+   const w=(e-s)*PX,need=tw(x[3])-4,fit=w>=need;
+   html+=`<button class="bar stay${x[4].includes("a")?" apx":""}" type="button" data-id="${id}" aria-label="${esc(x[0]+" to "+x[1]+", "+x[3])}" style="--c:#a8957a;background:${TINT.stay};left:${s*PX+1}px;top:${sTop}px;width:${Math.max(w-2,6)}px">${fit?esc(x[3]):""}</button>`;
+   if(!fit)html+=`<span class="olab st" style="${s*PX>need?`right:${W-s*PX+6}px`:`left:${e*PX+5}px`};top:${sTop}px">${esc(x[3])}</span>`});
+  if(nh!==null)html+=`<div class="now" style="left:${nh*PX}px"></div>`;
+  html+=`</div></div>`;
+ });
+ $("chart").innerHTML=html;
+}
+function renderList(){
+ let dayN=0;
+ $("list").innerHTML=R.map(r=>{if(!r.sub)dayN++;const dt=fmtD(r.d);
+  const rows=r.it.slice().sort((a,b)=>h(a[0])-h(b[0])).map(x=>{const k=x[2];
+   const tm=k==="pin"?x[0]:`${x[0]}–${x[1]}`;
+   const tg=(x[4].includes("a")?`<span class="tg">approx.</span>`:"")+(x[4].includes("n")?`<span class="tg">not booked</span>`:"")+(x[4].includes("c")?`<span class="tg">check</span>`:"");
+   return `<tr><td>${tm}</td><td><span class="k" style="--c:${K[k][1]}"><i></i>${esc(K[k][0])}</span></td><td>${esc(lg(x))}${tg}</td></tr>`}).join("");
+  return `<h3>${r.sub?"Same day, other clock":`Day ${dayN} · ${dt.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"})}`}<small>${esc(r.t)}</small></h3><div class="z">${esc(r.z)}</div><table>${rows}</table>`}).join("");
+}
+$("foot").innerHTML=`Every time is the local clock where you are on that row: China and Kuala Lumpur UTC+8, Abu Dhabi and Sharjah UTC+4, Bahrain and Dammam UTC+3. Flights are drawn for their real length on the departure clock; a hatched block marks where the clock jumps. Dashed bars have no set time in the plan, so their hours are a rough guide. Only the Atour in Kunming and the Baiyi in Pu'er include breakfast. Hotel bands use check-in 14:00 and check-out 12:00 unless noted; the band shows when you're actually there.`;
+
+// ---- Layout + interaction ---------------------------------------------
+const place=()=>{const t=$("top").getBoundingClientRect().bottom;$("wrap").style.top=t+"px"};
+render();renderList();place();addEventListener("resize",()=>{place()});
+const trip=()=>{const now=new Date(),first=fmtD(R[0].d);const d=Math.ceil((first-now)/864e5);
+ $("stat").textContent=todayRow>=0?"Today is highlighted":d>0?`Trip starts in ${d} days`:"Trip complete"};trip();
+const goToday=()=>{const w=$("wrap");const i=todayRow>=0?todayRow:0;const el=$("r"+i);
+ const nh=todayRow>=0?nowFor(R[todayRow]):8;w.scrollTo({top:Math.max(el.offsetTop-40,0),left:Math.max(nh*PX-120,0),behavior:"smooth"})};
+$("today").addEventListener("click",goToday);
+const zoom=f=>{const w=$("wrap");const c=(w.scrollLeft+w.clientWidth/2-LW())/PX;PX=Math.round(Math.min(110,Math.max(22,PX*f)));render();w.scrollLeft=c*PX+LW()-w.clientWidth/2};
+$("zin").addEventListener("click",()=>zoom(1.3));$("zout").addEventListener("click",()=>zoom(1/1.3));
+$("view").addEventListener("click",()=>{const on=$("list").classList.toggle("on");$("chart").style.display=on?"none":"";$("view").setAttribute("aria-pressed",on);$("view").textContent=on?"Chart":"List";["zin","zout"].forEach(i=>$(i).disabled=on);$("wrap").scrollTo(0,0)});
+const flagTxt={a:"Approximate time",n:"Not booked yet",c:"Sources disagree"};
+$("chart").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(!b)return;const[ri,ii]=b.dataset.id.split("-").map(Number);const r=R[ri],x=r.it[ii],k=x[2];
+ $("skind").innerHTML=`<i style="--c:${K[k][1]}"></i>${esc(K[k][0])}`;$("skind").style.setProperty("--c",K[k][1]);
+ $("stitle").textContent=lg(x);
+ $("stime").textContent=`${fmtD(r.d).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"})} · ${k==="pin"?x[0]:x[0]+"–"+x[1]} · ${r.z}`;
+ $("stags").innerHTML=[...x[4]].map(f=>`<span class="tg">${flagTxt[f]}</span>`).join("");
+ $("snote").textContent=x[5]||"";$("sheet").classList.add("open")});
+$("sclose").addEventListener("click",()=>$("sheet").classList.remove("open"));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("sheet").classList.remove("open")});
+setInterval(()=>{const w=$("wrap"),l=w.scrollLeft,t=w.scrollTop;if(!$("list").classList.contains("on")){render();w.scrollLeft=l;w.scrollTop=t}trip()},60000);
+if(todayRow>=0)setTimeout(goToday,50);else $("wrap").scrollLeft=7*PX;
+}
+</script>
+</body>
+</html>

@@ -24,9 +24,11 @@ button{font:inherit;color:inherit}
 #bar .sp{flex:1}
 #bar small{color:var(--sand);font-size:13px;white-space:nowrap}
 #bar .pill{background:var(--sand);color:var(--grn);font-weight:600;font-size:13px;padding:4px 10px;border-radius:999px;white-space:nowrap}
-@media(max-width:600px){#bar small{display:none}#bar h1{font-size:15px}#bar .pill{font-size:12px;padding:3px 8px}}
+#bar .tl{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--sand);color:var(--sand);font-weight:700;font-size:13px;text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap}
+#bar .tl:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+@media(max-width:600px){#bar small{display:none}#bar h1{font-size:15px}#bar .pill{font-size:12px;padding:3px 8px}#bar .tl{padding:0 10px;font-size:12px}}
 </style>
-<div id="bar"><h1>The Grand Yunnan Adventure</h1><span class="pill" id="status"></span><span class="sp"></span><small id="clock"></small></div>
+<div id="bar"><h1>The Grand Yunnan Adventure</h1><span class="pill" id="status"></span><span class="sp"></span><small id="clock"></small><a class="tl" href="timeline.html">Hour by hour</a></div>
 
 <style>
 #vp{position:fixed;inset:56px 0 0 0;overflow:hidden;touch-action:none;cursor:grab;background-color:var(--bg);background-image:radial-gradient(var(--dot) 1.2px,transparent 1.2px)}
