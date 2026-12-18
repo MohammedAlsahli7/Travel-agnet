@@ -290,18 +290,21 @@ if(onGh)$("canvas").hidden=false;
 $("legend").innerHTML=["flight","train","car","wait","stay","sight","meal"].map(k=>`<span><i style="background:${TINT[k]};border-left:4px solid ${K[k][1]}"></i>${K[k][0]}</span>`).join("")+
  `<span><i class="apx"></i>Approximate time</span><span><i class="hat"></i>Clock change</span><span><i style="width:11px;height:11px;transform:rotate(45deg);background:var(--sel)"></i>Reminder</span>`;
 
-// lane packing: stays go in their own bottom lane
 const sh=x=>x[3].split("|")[0],lg=x=>x[3].split("|").pop();
 const tw=(t,x)=>t.length*6.7+18+((x&&x[4].match(/[nco]/g))||[]).length*62; // estimated label width in px
+// one lane per item in time order (earliest at the top); stays go in their own bottom band
 function pack(items){
- const lanes=[],out=[];
- items.filter(x=>x[2]!=="stay").map(x=>{const s=h(x[0]),w=tw(sh(x),x);
-  if(x[2]==="pin")return{x,s,e:s+(w+4)/PX,in:true};
-  const e=h(x[1]),fit=(e-s)*PX>=w;if(fit)return{x,s,e,in:true};
-  if(e*PX+w+6>24*PX)return{x,s:s-(w+6)/PX,e,in:false,left:true}; // no room on the right: label goes left
-  return{x,s,e:e+(w+6)/PX,in:false}}).sort((a,b)=>a.s-b.s).forEach(o=>{
-  let L=lanes.findIndex(end=>end<=o.s+2/PX);if(L<0){L=lanes.length;lanes.push(0)}lanes[L]=o.e;out.push([o.x,L,o.in,o.left])});
- return{out,n:Math.max(1,lanes.length)};
+ const out=items.filter(x=>x[2]!=="stay").map((x,i)=>{const s=h(x[0]),w=tw(sh(x),x);
+  if(x[2]==="pin")return{x,s,e:s,i,in:true};
+  const e=h(x[1]),fit=(e-s)*PX>=w;if(fit)return{x,s,e,i,in:true};
+  if(e*PX+w+6>24*PX)return{x,s,e,i,in:false,left:true}; // no room on the right: label goes left
+  return{x,s,e,i,in:false}}).sort((a,b)=>a.s-b.s||a.e-b.e||a.i-b.i).map((o,L)=>[o.x,L,o.in,o.left]);
+ return{out,n:Math.max(1,out.length)};
+}
+const ZN={3:"Bahrain time (UTC+3)",4:"Abu Dhabi time (UTC+4)",8:"China time (UTC+8)"};
+function zoneAt(r,hr){ // on rows that change clock, name the clock this item starts on
+ if(!r.clk||r.clk.length<2)return r.z;
+ const seg=r.clk.find(([a,b])=>hr>=a&&hr<b);return seg&&ZN[seg[2]]?ZN[seg[2]]:r.z;
 }
 function nowFor(r){ // returns hour on this row's clock if the current moment falls on it
  const clk=r.clk||[[0,24,8]];const ms=Date.now();
@@ -371,7 +374,7 @@ const flagTxt={a:"Approximate time",n:"Not booked yet",c:"Sources disagree"};
 $("chart").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(!b)return;const[ri,ii]=b.dataset.id.split("-").map(Number);const r=R[ri],x=r.it[ii],k=x[2];
  $("skind").innerHTML=`<i style="--c:${K[k][1]}"></i>${esc(K[k][0])}`;$("skind").style.setProperty("--c",K[k][1]);
  $("stitle").textContent=lg(x);
- $("stime").textContent=`${fmtD(r.d).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"})} · ${k==="pin"?x[0]:x[0]+"–"+x[1]} · ${r.z}`;
+ $("stime").textContent=`${fmtD(r.d).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"})} · ${k==="pin"?x[0]:x[0]+"–"+x[1]} · ${zoneAt(r,h(x[0]))}`;
  $("stags").innerHTML=[...x[4]].map(f=>`<span class="tg">${flagTxt[f]}</span>`).join("");
  $("snote").textContent=x[5]||"";$("sheet").classList.add("open")});
 $("sclose").addEventListener("click",()=>$("sheet").classList.remove("open"));
