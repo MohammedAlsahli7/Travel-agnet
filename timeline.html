@@ -122,7 +122,7 @@ const TINT={flight:"#dce7f2",train:"#f5e0d4",car:"#d2ede7",wait:"#ece8df",stay:"
 // ---- Data --------------------------------------------------------------
 // Each item: [start, end, kind, label, flags, note]
 // Times are the local clock where you are on that row. flags: a = approximate (no set time),
-// n = not booked yet, c = conflict between sources. Pins use start only.
+// n = not booked yet, c = conflict between sources, o = optional extra. Pins use start only.
 const BF=" Breakfast for 2 is included in the rate.";
 const NOBF=" Breakfast is not included in this rate.";
 const S={
@@ -173,7 +173,8 @@ const R=[
  st("00:00","24:00","dali"),
  ["09:00","12:00","sight","E-bike Erhai west shore|E-bike the Erhai west shore from Longkan Pier","a","About ¥15 an hour."],
  ["13:30","16:30","sight","Tie-dye, Zhoucheng or Xizhou|Tie-dye workshop in Zhoucheng, or Xizhou old town","a","Workshop about ¥110–130."],
- ["16:30","17:30","meal","Tian Coffee|Tian Coffee, Xizhou","a",""]]},
+ ["16:30","17:30","meal","Tian Coffee|Tian Coffee, Xizhou","a",""],
+ ["13:00","17:30","sight","Donglianhua Hui village|Instead of tie-dye: Donglianhua Hui caravan village, Weishan","ao","An all-Hui caravan village: Qing-era mosque, a 1941 caravan merchant's courtyard with a 4-storey watchtower and a small caravan museum, and halal noodle kitchens. About 1 h drive each way from Dali (estimate). No ticket price found."]]},
 {d:"2027-01-14",city:"Dali",z:CN,t:"Cangshan",it:[
  st("00:00","24:00","dali"),
  ["09:00","13:00","sight","Cangshan cableway, Jade Belt Rd|Gantong cableway, then the Jade Belt Road walk","a","Snow or ice can close the upper section. Backup: Three Pagodas."],
@@ -236,6 +237,7 @@ const R=[
  st("13:00","24:00","jm")]},
 {d:"2027-01-23",city:"Harbin",z:CN,t:"South to north",it:[
  st("00:00","09:00","jm"),
+ ["06:45","08:00","sight","Sunrise, sea of clouds|Sunrise over the sea of clouds, lookout by the temple in Wengji","ao","Best November to March, per a traveller note. Ask your host for the sunrise time; it has to fit before the 09:00 pick-up. The same note says entry to Jingmai is booked in a WeChat mini program (not checked)."],
  ["08:00","08:45","meal","Breakfast (arrange halal)|Breakfast at the homestay (halal still to arrange)","a",""],
  ["09:00","12:30","car","Driver to Jinghong airport|Driver to Jinghong airport, 3–3.5 h","a","Pick-up 09:00 arranged through the host, ¥450. Still to confirm in writing with the driver. Arrival is an estimate."],
  ["12:30","15:15","wait","Check in together|Jinghong airport: check in together","a","Check in together: 20 kg checked + 8 kg cabin each."],
@@ -253,6 +255,7 @@ const R=[
  ["08:00","09:15","meal","Optional breakfast|Optional breakfast: hotel buffet with a view, or halal","a","Pick one. Shangri-La Coffee Garden, ground-floor buffet, ¥185 a person, 06:30 to 10:00 today (Monday), no river view. Ritz-Carlton Harbin, riverside tower, breakfast ¥228 a person, 06:30 to 10:30; which floor it's served on isn't confirmed. Both hotel buffets aren't halal. Halal: South 12th Street food street by Harbin Mosque, a short walk from your hotel: Lao Zhenxing (beef shaomai, lamb soup) or Lao Renyi (beef dumplings from 10:00). Halal shop hours come from older articles."],
  ["09:30","12:30","sight","Frozen Songhua River|Frozen Songhua River: ice walk, sleds, skating","a",""],
  ["13:30","16:30","sight","Tiger Park or Central St|Siberian Tiger Park (closes 16:30), or Central Street","a",""],
+ ["16:00","17:15","sight","Diamond Sea at sunset|Diamond Sea: glowing leftover ice blocks at a Songhua ice-harvest site","ao","Free, per Xinhua. The exact spot isn't named, so ask a driver or the hotel. Sunset is about 16:30."],
  ["18:30","20:00","meal","Xiangqing halal dinner|Halal dinner, Xiangqing Restaurant","a",""],
  ["21:00","","pin","Weigh bags, Malaysia arrival card|Weigh bags; Malaysia arrival card for both","a","40 kg each in max 2 pieces, no bag over 23 kg, backpack 5 kg for Juneyao."]]},
 {d:"2027-01-26",city:"Travel",z:"China UTC+8 → Kuala Lumpur UTC+8",t:"Home, part 1",it:[
@@ -289,7 +292,7 @@ $("legend").innerHTML=["flight","train","car","wait","stay","sight","meal"].map(
 
 // lane packing: stays go in their own bottom lane
 const sh=x=>x[3].split("|")[0],lg=x=>x[3].split("|").pop();
-const tw=(t,x)=>t.length*6.7+18+((x&&x[4].match(/[nc]/g))||[]).length*62; // estimated label width in px
+const tw=(t,x)=>t.length*6.7+18+((x&&x[4].match(/[nco]/g))||[]).length*62; // estimated label width in px
 function pack(items){
  const lanes=[],out=[];
  items.filter(x=>x[2]!=="stay").map(x=>{const s=h(x[0]),w=tw(sh(x),x);
@@ -327,7 +330,7 @@ function render(){
    const k=x[2],s=h(x[0]),top=TOPPAD+L*LANE,id=`${ri}-${r.it.indexOf(x)}`;
    if(k==="pin"){html+=`<button class="pin" type="button" data-id="${id}" style="left:${s*PX}px;top:${top}px"><i></i>${esc(sh(x))}</button>`;return}
    const e=h(x[1]),w=Math.max((e-s)*PX-2,6);
-   const tags=(x[4].includes("n")?`<span class="tg">not booked</span>`:"")+(x[4].includes("c")?`<span class="tg">check</span>`:"");
+   const tags=(x[4].includes("o")?`<span class="tg">optional</span>`:"")+(x[4].includes("n")?`<span class="tg">not booked</span>`:"")+(x[4].includes("c")?`<span class="tg">check</span>`:"");
    html+=`<button class="bar ${k}${x[4].includes("a")?" apx":""}" type="button" data-id="${id}" aria-label="${esc(x[0]+" to "+x[1]+", "+lg(x))}" title="${esc(x[0]+"–"+x[1]+" "+lg(x))}" style="--c:${K[k][1]};background:${TINT[k]||""};left:${s*PX+1}px;top:${top}px;width:${w}px">${fit?tags+esc(sh(x)):""}</button>`;
    if(!fit)html+=`<span class="olab" style="${left?`right:${W-s*PX+5}px`:`left:${e*PX+5}px`};top:${top}px">${tags}${esc(sh(x))}</span>`;
    if(k==="flight"&&x[1]==="24:00")html+=`<span class="cont" style="left:${24*PX-12}px;top:${top+12}px">›</span>`;
@@ -347,11 +350,11 @@ function renderList(){
  $("list").innerHTML=R.map(r=>{if(!r.sub)dayN++;const dt=fmtD(r.d);
   const rows=r.it.slice().sort((a,b)=>h(a[0])-h(b[0])).map(x=>{const k=x[2];
    const tm=k==="pin"?x[0]:`${x[0]}–${x[1]}`;
-   const tg=(x[4].includes("a")?`<span class="tg">approx.</span>`:"")+(x[4].includes("n")?`<span class="tg">not booked</span>`:"")+(x[4].includes("c")?`<span class="tg">check</span>`:"");
+   const tg=(x[4].includes("a")?`<span class="tg">approx.</span>`:"")+(x[4].includes("o")?`<span class="tg">optional</span>`:"")+(x[4].includes("n")?`<span class="tg">not booked</span>`:"")+(x[4].includes("c")?`<span class="tg">check</span>`:"");
    return `<tr><td>${tm}</td><td><span class="k" style="--c:${K[k][1]}"><i></i>${esc(K[k][0])}</span></td><td>${esc(lg(x))}${tg}</td></tr>`}).join("");
   return `<h3>${r.sub?"Same day, other clock":`Day ${dayN} · ${dt.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"})}`}<small>${esc(r.t)}</small></h3><div class="z">${esc(r.z)}</div><table>${rows}</table>`}).join("");
 }
-$("foot").innerHTML=`Every time is the local clock where you are on that row: China and Kuala Lumpur UTC+8, Abu Dhabi and Sharjah UTC+4, Bahrain and Dammam UTC+3. Flights are drawn for their real length on the departure clock; a hatched block marks where the clock jumps. Dashed bars have no set time in the plan, so their hours are a rough guide. Only the Atour in Kunming and the Baiyi in Pu'er include breakfast. Hotel bands use check-in 14:00 and check-out 12:00 unless noted; the band shows when you're actually there.`;
+$("foot").innerHTML=`Every time is the local clock where you are on that row: China and Kuala Lumpur UTC+8, Abu Dhabi and Sharjah UTC+4, Bahrain and Dammam UTC+3. Flights are drawn for their real length on the departure clock; a hatched block marks where the clock jumps. Dashed bars have no set time in the plan, so their hours are a rough guide. Bars tagged optional are extras you can swap in; the rest of that day stays the default. Only the Atour in Kunming and the Baiyi in Pu'er include breakfast. Hotel bands use check-in 14:00 and check-out 12:00 unless noted; the band shows when you're actually there.`;
 
 // ---- Layout + interaction ---------------------------------------------
 const place=()=>{const t=$("top").getBoundingClientRect().bottom;$("wrap").style.top=t+"px"};
