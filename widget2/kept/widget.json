@@ -1,6 +1,0 @@
-{"harness": "2.0", "platform": "android", "name": "Trip Day Plan",
- "prompt": "Prepare our Yunnan + Harbin trip site as an Android widget that updates from the site: today's plan, in the same theme as our 16-day trip plan. Change: Make sure it is informative and has options I can enable for as much details as I want. Maybe I'll expand it to the whole screen as a widget",
- "look": {"level": 3, "style": "Day badge plan", "manner": true, "idea": "Which trip day it is and that day's plan, places and notes", "hero": "the green DAY badge and the day's title", "archetype": "color-coded list", "palette": "trip plan: cream ground, deep green badge and band, terracotta time labels", "type": "Condensed Bold uppercase title, 15 steps, 13 terracotta times"},
- "hosts": ["mohammedalsahli7.github.io"],
- "connector": null,
- "updates": [{"kind": "clock", "origin": "inferred", "every": 1440}, {"kind": "poll", "origin": "asked", "words": "updates from the site", "minutes": 720}]}
