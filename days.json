@@ -566,64 +566,7 @@
    "n": 12,
    "date": "2027-01-20",
    "tz": "Asia/Shanghai",
-   "title": "Sun River and Yeyatang coffee",
-   "route": "Pu'er",
-   "stay": {
-    "en": "Baiyi Smart Hotel, Pu'er",
-    "zh": "普洱柏懿智慧酒店(思茅茶马古城店)",
-    "url": "https://uri.amap.com/search?keyword=%E6%99%AE%E6%B4%B1%E6%9F%8F%E6%87%BF%E6%99%BA%E6%85%A7%E9%85%92%E5%BA%97(%E6%80%9D%E8%8C%85%E8%8C%B6%E9%A9%AC%E5%8F%A4%E5%9F%8E%E5%BA%97)&city=%E6%99%AE%E6%B4%B1&callnative=1"
-   },
-   "steps": [
-    {
-     "time": "08:30",
-     "text": "Private tour: Sun River Forest Park (red pandas) and Rhino Land, moved from 21 Jan"
-    },
-    {
-     "time": "13:30",
-     "text": "Yeyatang Valley Coffee Estate: tour, cherry picking and tasting, paid on site"
-    },
-    {
-     "time": "Evening",
-     "text": "Simao Old Street cafés"
-    }
-   ],
-   "places": [
-    {
-     "type": "sight",
-     "en": "Sun River Forest Park",
-     "zh": "太阳河国家森林公园",
-     "url": "https://uri.amap.com/search?keyword=%E5%A4%AA%E9%98%B3%E6%B2%B3%E5%9B%BD%E5%AE%B6%E6%A3%AE%E6%9E%97%E5%85%AC%E5%9B%AD&city=%E6%99%AE%E6%B4%B1&callnative=1"
-    },
-    {
-     "type": "coffee",
-     "en": "Yeyatang Valley Coffee Estate",
-     "zh": "野鸭塘河谷咖啡庄园",
-     "url": "https://uri.amap.com/search?keyword=%E9%87%8E%E9%B8%AD%E5%A1%98%E6%B2%B3%E8%B0%B7%E5%92%96%E5%95%A1%E5%BA%84%E5%9B%AD&city=%E6%99%AE%E6%B4%B1&callnative=1"
-    },
-    {
-     "type": "coffee",
-     "en": "Simao Old Street",
-     "zh": "思茅老街",
-     "url": "https://uri.amap.com/search?keyword=%E6%80%9D%E8%8C%85%E8%80%81%E8%A1%97&city=%E6%99%AE%E6%B4%B1&callnative=1"
-    },
-    {
-     "type": "coffee",
-     "en": "Xinyi Coffee",
-     "zh": "昕艺咖啡",
-     "url": "https://uri.amap.com/search?keyword=%E6%98%95%E8%89%BA%E5%92%96%E5%95%A1&city=%E6%99%AE%E6%B4%B1&callnative=1"
-    }
-   ],
-   "warn": null,
-   "tips": [
-    "Laundry the night before (19 Jan): self-service room, one machine",
-    "Eat lunch before the estate: no halal food at the farms"
-   ]
-  },
-  {
-   "n": 13,
-   "date": "2027-01-21",
-   "tz": "Asia/Shanghai",
-   "title": "Two coffee farms and Chama",
+   "title": "Two coffee farms",
    "route": "Pu'er",
    "stay": {
     "en": "Baiyi Smart Hotel, Pu'er",
@@ -641,7 +584,7 @@
     },
     {
      "time": "Evening",
-     "text": "Chama Ancient City, lit up after dark"
+     "text": "Simao Old Street cafés"
     }
    ],
    "places": [
@@ -658,6 +601,64 @@
      "url": "https://uri.amap.com/search?keyword=%E5%A4%A9%E7%8E%89%E5%BA%84%E5%92%96%E5%95%A1%E5%9B%AD&city=%E6%99%AE%E6%B4%B1&callnative=1"
     },
     {
+     "type": "coffee",
+     "en": "Simao Old Street",
+     "zh": "思茅老街",
+     "url": "https://uri.amap.com/search?keyword=%E6%80%9D%E8%8C%85%E8%80%81%E8%A1%97&city=%E6%99%AE%E6%B4%B1&callnative=1"
+    },
+    {
+     "type": "coffee",
+     "en": "Xinyi Coffee",
+     "zh": "昕艺咖啡",
+     "url": "https://uri.amap.com/search?keyword=%E6%98%95%E8%89%BA%E5%92%96%E5%95%A1&city=%E6%99%AE%E6%B4%B1&callnative=1"
+    }
+   ],
+   "warn": null,
+   "tips": [
+    "Laundry the night before (19 Jan): self-service room, one machine",
+    "Buy beans at the farm",
+    "Lunch in town: no halal food at the farms"
+   ]
+  },
+  {
+   "n": 13,
+   "date": "2027-01-21",
+   "tz": "Asia/Shanghai",
+   "title": "Sun River tour and Yeyatang",
+   "route": "Pu'er",
+   "stay": {
+    "en": "Baiyi Smart Hotel, Pu'er",
+    "zh": "普洱柏懿智慧酒店(思茅茶马古城店)",
+    "url": "https://uri.amap.com/search?keyword=%E6%99%AE%E6%B4%B1%E6%9F%8F%E6%87%BF%E6%99%BA%E6%85%A7%E9%85%92%E5%BA%97(%E6%80%9D%E8%8C%85%E8%8C%B6%E9%A9%AC%E5%8F%A4%E5%9F%8E%E5%BA%97)&city=%E6%99%AE%E6%B4%B1&callnative=1"
+   },
+   "steps": [
+    {
+     "time": "08:30",
+     "text": "Booked tour, pick-up at the hotel: Sun River Forest Park (red pandas) and Rhino Land, with a translator"
+    },
+    {
+     "time": "13:30",
+     "text": "Tour's coffee stop: ask the operator for Yeyatang Valley Coffee Estate"
+    },
+    {
+     "time": "Evening",
+     "text": "Chama Ancient City, lit up after dark"
+    }
+   ],
+   "places": [
+    {
+     "type": "sight",
+     "en": "Sun River Forest Park",
+     "zh": "太阳河国家森林公园",
+     "url": "https://uri.amap.com/search?keyword=%E5%A4%AA%E9%98%B3%E6%B2%B3%E5%9B%BD%E5%AE%B6%E6%A3%AE%E6%9E%97%E5%85%AC%E5%9B%AD&city=%E6%99%AE%E6%B4%B1&callnative=1"
+    },
+    {
+     "type": "coffee",
+     "en": "Yeyatang Valley Coffee Estate",
+     "zh": "野鸭塘河谷咖啡庄园",
+     "url": "https://uri.amap.com/search?keyword=%E9%87%8E%E9%B8%AD%E5%A1%98%E6%B2%B3%E8%B0%B7%E5%92%96%E5%95%A1%E5%BA%84%E5%9B%AD&city=%E6%99%AE%E6%B4%B1&callnative=1"
+    },
+    {
      "type": "sight",
      "en": "Chama Ancient City",
      "zh": "茶马古城",
@@ -666,8 +667,8 @@
    ],
    "warn": null,
    "tips": [
-    "Buy beans at the farm",
-    "Lunch in town: no halal food at the farms"
+    "Lunch is not included in the tour",
+    "Free cancellation until 22:00 on 20 Jan"
    ]
   },
   {
