@@ -566,55 +566,7 @@
    "n": 12,
    "date": "2027-01-20",
    "tz": "Asia/Shanghai",
-   "title": "Rest day",
-   "route": "Pu'er",
-   "stay": {
-    "en": "Baiyi Smart Hotel, Pu'er",
-    "zh": "普洱柏懿智慧酒店(思茅茶马古城店)",
-    "url": "https://uri.amap.com/search?keyword=%E6%99%AE%E6%B4%B1%E6%9F%8F%E6%87%BF%E6%99%BA%E6%85%A7%E9%85%92%E5%BA%97(%E6%80%9D%E8%8C%85%E8%8C%B6%E9%A9%AC%E5%8F%A4%E5%9F%8E%E5%BA%97)&city=%E6%99%AE%E6%B4%B1&callnative=1"
-   },
-   "steps": [
-    {
-     "time": "Morning",
-     "text": "Laundry and rest"
-    },
-    {
-     "time": "Afternoon",
-     "text": "Chama Ancient City near the hotel; Simao Old Street cafés"
-    },
-    {
-     "time": "Anytime",
-     "text": "Coffee tour operator calls: ask for Yeyatang and a halal lunch"
-    }
-   ],
-   "places": [
-    {
-     "type": "sight",
-     "en": "Chama Ancient City",
-     "zh": "茶马古城",
-     "url": "https://uri.amap.com/search?keyword=%E8%8C%B6%E9%A9%AC%E5%8F%A4%E5%9F%8E&city=%E6%99%AE%E6%B4%B1&callnative=1"
-    },
-    {
-     "type": "coffee",
-     "en": "Simao Old Street",
-     "zh": "思茅老街",
-     "url": "https://uri.amap.com/search?keyword=%E6%80%9D%E8%8C%85%E8%80%81%E8%A1%97&city=%E6%99%AE%E6%B4%B1&callnative=1"
-    },
-    {
-     "type": "coffee",
-     "en": "Xinyi Coffee",
-     "zh": "昕艺咖啡",
-     "url": "https://uri.amap.com/search?keyword=%E6%98%95%E8%89%BA%E5%92%96%E5%95%A1&city=%E6%99%AE%E6%B4%B1&callnative=1"
-    }
-   ],
-   "warn": null,
-   "tips": []
-  },
-  {
-   "n": 13,
-   "date": "2027-01-21",
-   "tz": "Asia/Shanghai",
-   "title": "Nature and coffee",
+   "title": "Sun River and Yeyatang coffee",
    "route": "Pu'er",
    "stay": {
     "en": "Baiyi Smart Hotel, Pu'er",
@@ -624,15 +576,15 @@
    "steps": [
     {
      "time": "08:30",
-     "text": "Private tour: Sun River Forest Park (red pandas) and Rhino Land"
+     "text": "Private tour: Sun River Forest Park (red pandas) and Rhino Land, moved from 21 Jan"
     },
     {
-     "time": "Afternoon",
-     "text": "Coffee estate: asked for Yeyatang Valley; alternatives Xiao'aozi or Dakaihe Meizi"
+     "time": "13:30",
+     "text": "Yeyatang Valley Coffee Estate: tour, cherry picking and tasting, paid on site"
     },
     {
-     "time": "On site",
-     "text": "Cherry picking, roasting and cupping are paid on site"
+     "time": "Evening",
+     "text": "Simao Old Street cafés"
     }
    ],
    "places": [
@@ -650,14 +602,72 @@
     },
     {
      "type": "coffee",
-     "en": "Xiao'aozi Coffee Manor",
-     "zh": "小凹子咖啡庄园",
-     "url": "https://uri.amap.com/search?keyword=%E5%B0%8F%E5%87%B9%E5%AD%90%E5%92%96%E5%95%A1%E5%BA%84%E5%9B%AD&city=%E6%99%AE%E6%B4%B1&callnative=1"
+     "en": "Simao Old Street",
+     "zh": "思茅老街",
+     "url": "https://uri.amap.com/search?keyword=%E6%80%9D%E8%8C%85%E8%80%81%E8%A1%97&city=%E6%99%AE%E6%B4%B1&callnative=1"
+    },
+    {
+     "type": "coffee",
+     "en": "Xinyi Coffee",
+     "zh": "昕艺咖啡",
+     "url": "https://uri.amap.com/search?keyword=%E6%98%95%E8%89%BA%E5%92%96%E5%95%A1&city=%E6%99%AE%E6%B4%B1&callnative=1"
     }
    ],
    "warn": null,
    "tips": [
-    "Buy beans at the farm"
+    "Laundry the night before (19 Jan): self-service room, one machine",
+    "Eat lunch before the estate: no halal food at the farms"
+   ]
+  },
+  {
+   "n": 13,
+   "date": "2027-01-21",
+   "tz": "Asia/Shanghai",
+   "title": "Two coffee farms and Chama",
+   "route": "Pu'er",
+   "stay": {
+    "en": "Baiyi Smart Hotel, Pu'er",
+    "zh": "普洱柏懿智慧酒店(思茅茶马古城店)",
+    "url": "https://uri.amap.com/search?keyword=%E6%99%AE%E6%B4%B1%E6%9F%8F%E6%87%BF%E6%99%BA%E6%85%A7%E9%85%92%E5%BA%97(%E6%80%9D%E8%8C%85%E8%8C%B6%E9%A9%AC%E5%8F%A4%E5%9F%8E%E5%BA%97)&city=%E6%99%AE%E6%B4%B1&callnative=1"
+   },
+   "steps": [
+    {
+     "time": "09:00",
+     "text": "Xiao'aozi Coffee Manor: family farm tasting (morning, it winds down after 4 PM)"
+    },
+    {
+     "time": "13:30",
+     "text": "Tianyuzhuang Coffee Garden: owner-led tasting and cherry picking, until 18:00"
+    },
+    {
+     "time": "Evening",
+     "text": "Chama Ancient City, lit up after dark"
+    }
+   ],
+   "places": [
+    {
+     "type": "coffee",
+     "en": "Xiao'aozi Coffee Manor",
+     "zh": "小凹子咖啡庄园",
+     "url": "https://uri.amap.com/search?keyword=%E5%B0%8F%E5%87%B9%E5%AD%90%E5%92%96%E5%95%A1%E5%BA%84%E5%9B%AD&city=%E6%99%AE%E6%B4%B1&callnative=1"
+    },
+    {
+     "type": "coffee",
+     "en": "Tianyuzhuang Coffee Garden",
+     "zh": "天玉庄咖啡园",
+     "url": "https://uri.amap.com/search?keyword=%E5%A4%A9%E7%8E%89%E5%BA%84%E5%92%96%E5%95%A1%E5%9B%AD&city=%E6%99%AE%E6%B4%B1&callnative=1"
+    },
+    {
+     "type": "sight",
+     "en": "Chama Ancient City",
+     "zh": "茶马古城",
+     "url": "https://uri.amap.com/search?keyword=%E8%8C%B6%E9%A9%AC%E5%8F%A4%E5%9F%8E&city=%E6%99%AE%E6%B4%B1&callnative=1"
+    }
+   ],
+   "warn": null,
+   "tips": [
+    "Buy beans at the farm",
+    "Lunch in town: no halal food at the farms"
    ]
   },
   {

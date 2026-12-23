@@ -130,7 +130,7 @@ const S={
  dali:["Landscape Hotel, Dali","Landscape Hotel, Dali Old Town, 3 nights (12–15 Jan). Check-in 14:00, check-out 12:00."+NOBF],
  shaxi:["Aoding Courtyard, Shaxi","Shaxi Aoding Courtyard, 1 night (15 Jan). Check-in 14:00, check-out 08:00–12:00."+NOBF],
  lij:["Yangguang Courtyard, Lijiang","Yangguang Lijiang Courtyard, near the South Gate, 3 nights (16–19 Jan). Check-in 14:00, check-out 12:00."+NOBF+" No heating listed: ask for electric blankets."],
- baiyi:["Baiyi, Pu'er · breakfast incl.","Baiyi Hotel, Pu'er, 3 nights (19–22 Jan). Check-in 14:00, check-out 12:00."+BF+" Buffet is ¥28 a person if bought separately. Guest laundry for the rest day."],
+ baiyi:["Baiyi, Pu'er · breakfast incl.","Baiyi Hotel, Pu'er, 3 nights (19–22 Jan). Check-in 14:00, check-out 12:00."+BF+" Buffet is ¥28 a person if bought separately. Self-service laundry room with detergent (one machine, per a Sep 2026 review). The hotel also offers tea ceremony classes: ask the front desk."],
  jm:["Yunjing homestay, Jingmai","Yunjing Tingshan Guanhai Homestay, Jingmai Mountain, 1 night (22 Jan). Front desk 08:00–22:00. Cars stop at the village entrance."+NOBF+" Halal dinner and breakfast still to agree with the host."],
  hrb:["Baroque Hotel, Harbin","Baroque Hotel Harbin, Chinese Baroque quarter, 3 nights (23–26 Jan). Check-in 14:00, check-out 12:00."+NOBF+" Late arrival 22:00 on 23 Jan."]};
 const st=(a,b,k,f)=>[a,b,"stay",S[k][0],f||"",S[k][1]];
@@ -215,18 +215,25 @@ const R=[
  ["14:11","15:06","wait","Change trains|Change at Kunming South","a",""],
  ["15:06","18:30","train","Train to Pu'er|Pu'er train (one of 15:06, 15:35, 16:00, 16:29)","an","Not booked yet, on sale Tue 5 Jan. Options from the same station: C311 15:06, C277 15:35, C315 16:00, D271 16:29. Arrival about 18:00–19:00."],
  ["18:30","19:15","car","Taxi to hotel|Taxi to the Baiyi","a",""],
+ ["20:00","21:30","sight","Laundry load|Laundry load in the Baiyi's self-service laundry room","a","Self-service, detergent provided. One machine, per a Sep 2026 review, and clothes dry outside. Done tonight so the 20th starts with the tour. No price listed."],
  st("19:15","24:00","baiyi","a")]},
-{d:"2027-01-20",city:"Pu'er",z:CN,t:"Rest day",it:[
- st("00:00","24:00","baiyi"),
- ["08:00","09:00","meal","Breakfast incl.|Breakfast at the Baiyi (included in the rate)","a",""],
- ["09:00","12:00","sight","Laundry and rest","a",""],
- ["14:00","16:30","sight","Chama Ancient City","a",""],
- ["16:30","18:00","meal","Simao Old St cafés|Simao Old Street cafés","a",""]]},
-{d:"2027-01-21",city:"Pu'er",z:CN,t:"Nature and coffee",it:[
+{d:"2027-01-20",city:"Pu'er",z:CN,t:"Sun River and Yeyatang coffee",it:[
  st("00:00","24:00","baiyi"),
  ["07:30","08:15","meal","Breakfast incl.|Breakfast at the Baiyi (included in the rate)","a",""],
- ["08:30","12:30","sight","Sun River Forest Park tour|Private tour: Sun River Forest Park, Rhino Land","a","Starts 08:30. End time is an estimate."],
- ["13:30","17:30","sight","Coffee estate|Coffee estate visit (asked for Yeyatang Valley)","a","Cherry picking, roasting and cupping are paid on site."]]},
+ ["08:30","12:30","sight","Sun River Forest Park tour|Private tour: Sun River Forest Park, Rhino Land","a","Moved here from 21 Jan. Starts 08:30; end time is an estimate. If this tour is already booked for 21 Jan, its date needs moving to 20 Jan."],
+ ["12:30","13:30","meal","Lunch (halal)|Lunch on the way (halal to find)","a","No halal food found at the coffee farms, so eat before the estate."],
+ ["13:30","17:30","sight","Yeyatang coffee estate|Yeyatang Valley Coffee Estate (野鸭塘河谷咖啡庄园)","a","Nanping Town, about 30 min south of the city. Open 08:30–18:30 (Trip.com). The estate that started Pu'er coffee in 1988, and the largest of the three. Tour, cherry picking (harvest season) and tasting are paid on site; price not found."],
+ ["17:30","18:15","car","DiDi back to town|DiDi back to the city","a",""],
+ ["18:30","20:30","meal","Simao Old St cafés|Simao Old Street cafés, evening","a","Xinyi Coffee is one pick on the street."]]},
+{d:"2027-01-21",city:"Pu'er",z:CN,t:"Two coffee farms and Chama",it:[
+ st("00:00","24:00","baiyi"),
+ ["07:30","08:15","meal","Breakfast incl.|Breakfast at the Baiyi (included in the rate)","a",""],
+ ["08:15","09:00","car","DiDi to Xiao'aozi|DiDi south to Xiao'aozi, about 30 min","a","The last ~2 km is a narrow mountain road."],
+ ["09:00","12:00","sight","Xiao'aozi coffee manor|Xiao'aozi Coffee Manor (小凹子咖啡庄园)","a","Open 09:00–18:00 (Trip.com); one reviewer says it winds down after 4 PM, so the morning is safer. Three-generation family farm. Tasting of several coffees was ¥60 in 2023; may have changed. Reviews are mixed (2.8/5)."],
+ ["12:00","13:15","meal","Lunch (halal)|Lunch in town (halal to find)","a","No halal food at the farms."],
+ ["13:30","18:00","sight","Tianyuzhuang coffee farm|Tianyuzhuang Coffee Garden (天玉庄咖啡园)","a","1.4 km from Xiao'aozi; the last ~1 km is a single-lane road. Open 08:30–18:00, free entry (Trip.com). The owner runs the tasting of different batches and processing methods; cherry picking in season. Its own dinner is Dai-style, not halal."],
+ ["18:00","18:45","car","DiDi back to town|DiDi back to the city","a",""],
+ ["19:00","21:30","sight","Chama Ancient City at night|Chama Ancient City, evening","a","Open town, no set hours found; livelier after dark with lights and dance shows (Wing On travel). 3.6 km from the Baiyi. Halal dinner to find."]]},
 {d:"2027-01-22",city:"Jingmai",z:CN,t:"Jingmai tea mountain",it:[
  st("00:00","09:00","baiyi"),
  ["08:00","08:45","meal","Breakfast incl.|Breakfast at the Baiyi (included in the rate)","a",""],
